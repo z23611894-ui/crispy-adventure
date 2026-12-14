@@ -49,6 +49,8 @@ html, body {
   color: var(--ink);
   font-family: Tahoma, system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 button, input, select { font: inherit; }
@@ -189,6 +191,68 @@ button:active { transform: scale(.96); }
   font-weight: bold;
   font-size: 11.5px;
   white-space: nowrap;
+}
+
+.last-resume-banner { display: none !important; }
+.last-resume-float {
+  display: none;
+  position: fixed;
+  z-index: 800;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--gem-main-bg);
+  border: 1.5px solid #fde68a;
+  color: #fffbeb;
+  box-shadow: 0 8px 24px rgba(0,0,0,.92), 0 0 16px rgba(251,191,36,.22);
+  place-items: center;
+}
+.last-resume-float.show { display: grid; }
+
+.track-menu-backdrop {
+  display: none;
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  background: rgba(0,0,0,.48);
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.track-menu-backdrop.open { display: flex; }
+.track-menu-sheet {
+  width: min(520px, calc(100% - 24px));
+  border-radius: 18px;
+  background: #111620;
+  border: 1.4px solid rgba(253,230,138,.55);
+  box-shadow: 0 12px 32px rgba(0,0,0,.95);
+  padding: 10px;
+}
+.track-menu-title {
+  padding: 8px 8px 10px;
+  color: #fef3c7;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.track-menu-actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.track-menu-action {
+  min-height: 68px;
+  border-radius: 14px;
+  background: var(--gem-bg);
+  color: #fffbeb;
+  border: 1px solid rgba(226,232,240,.38);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: bold;
 }
 
 /* مربع البحث الملكي المصقول */
@@ -1162,6 +1226,9 @@ input[type=range].settings-range::-webkit-slider-thumb {
     </div>
     <span class="last-resume-cta">متابعة الاستماع ←</span>
   </div>
+  <button type="button" class="last-resume-float" id="lastResumeFloat" aria-label="الانتقال إلى آخر مقطع">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"/><path d="M3 5v14"/></svg>
+  </button>
 
   <div class="search-box">
     <span class="search-icon-badge" aria-hidden="true">
@@ -1620,6 +1687,25 @@ input[type=range].settings-range::-webkit-slider-thumb {
   </div>
 </div>
 
+<div class="track-menu-backdrop" id="trackMenuBackdrop" role="dialog" aria-modal="true">
+  <div class="track-menu-sheet">
+    <div class="track-menu-title" id="trackMenuTitle">خيارات المقطع</div>
+    <div class="track-menu-actions">
+      <button type="button" class="track-menu-action" id="trackMenuShare">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
+        <span>مشاركة</span>
+      </button>
+      <button type="button" class="track-menu-action" id="trackMenuDelete">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 10v6M15 10v6"/></svg>
+        <span>حذف</span>
+      </button>
+      <button type="button" class="track-menu-action" id="trackMenuTrim">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="8.12" y1="8.12" x2="19" y2="19"/><line x1="8.12" y1="15.88" x2="19" y2="5"/></svg>
+        <span>قص</span>
+      </button>
+    </div>
+  </div>
+</div>
 <audio id="audio" preload="metadata"></audio>
 <div class="toast" id="toast"></div>
 
@@ -1666,7 +1752,7 @@ class NativeAndroidAudioAdapter {
       this.nativeSrc=next;
       this.nativeDuration=0;
       try{fallbackAudio.removeAttribute("src");fallbackAudio.load();}catch{}
-      NaghamMediaPlayer.open(next,0);
+      NaghamMediaPlayer.open(next,0,false);
       this._startNativeTimer();
       return;
     }
@@ -1798,12 +1884,15 @@ let isHandlingPopState=false;
 function hasOpenModal(){
   return $("settingsModal").classList.contains("open")
     ||$("trashModal").classList.contains("open")
-    ||$("wallpaperModal").classList.contains("open");
+    ||$("wallpaperModal").classList.contains("open")
+    ||$("trackMenuBackdrop").classList.contains("open");
 }
 function closeAllModals(){
   $("settingsModal").classList.remove("open");
   $("trashModal").classList.remove("open");
   $("wallpaperModal").classList.remove("open");
+  $("trackMenuBackdrop").classList.remove("open");
+  activeMenuTrackId=null;
 }
 
 function pushAppHistoryState(stateObj){
@@ -2251,6 +2340,8 @@ function saveTrackMetaOnly(t){
   const payload={
     id:t.id,
     name:t.name,
+    deviceId:t.deviceId||"",
+    uri:t.uri||"",
     size:t.size||0,
     duration:Number.isFinite(t.duration)&&t.duration>0?t.duration:0,
     progress:Number.isFinite(t.progress)&&t.progress>=0?Number(t.progress.toFixed(2)):0,
@@ -2291,11 +2382,13 @@ window.addEventListener("beforeunload",()=>{
 
 function updateLastResumeBanner(){
   const banner=$("lastResumeBanner");
+  const floatBtn=$("lastResumeFloat");
   const t=tracks.find(x=>x.id===lastListenedId)||tracks.find(x=>x.id===currentId);
-  if(!t){banner.classList.remove("show");return;}
+  if(!t){banner.classList.remove("show");floatBtn?.classList.remove("show");return;}
   const posText=t.progress>0.5?` — توقفت عند ${fmtHMS(t.progress)}`:" — من البداية";
   $("lastResumeTitle").textContent=t.name+posText;
   banner.classList.add("show");
+  floatBtn?.classList.add("show");
 }
 
 /* ==================== كشف وإزالة الملفات الصوتية المكررة تلقائياً وفورياً إلى سلة المهملات ==================== */
@@ -2452,8 +2545,8 @@ function renderPlaylist(){
           ${sizeStr?`<span>• ${sizeStr}</span>`:""}
         </div>
       </div>
-      <button type="button" class="delete" data-del="${t.id}" title="نقل إلى السلة" aria-label="حذف المقطع">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      <button type="button" class="delete" data-menu="${t.id}" title="خيارات المقطع" aria-label="خيارات المقطع">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
     </div>`;
   }).join("");
@@ -2636,12 +2729,11 @@ $("clearSearchBtn").addEventListener("click",()=>{
 });
 
 $("playlist").addEventListener("click",async e=>{
-  const delBtn=e.target.closest("button[data-del]");
-  if(delBtn){
+  const menuBtn=e.target.closest("button[data-menu]");
+  if(menuBtn){
     e.preventDefault();
     e.stopPropagation();
-    const ok=await moveTrackToTrashById(delBtn.dataset.del,"محذوف من القائمة");
-    if(ok)showToast("تم حذف المقطع ونقله إلى السلة فوراً");
+    openTrackMenu(menuBtn.dataset.menu);
     return;
   }
   const songEl=e.target.closest(".song");
@@ -2650,11 +2742,57 @@ $("playlist").addEventListener("click",async e=>{
   }
 });
 
+let activeMenuTrackId=null;
+function openTrackMenu(id){
+  const t=tracks.find(x=>x.id===id);
+  if(!t)return;
+  activeMenuTrackId=id;
+  $("trackMenuTitle").textContent=t.name;
+  $("trackMenuBackdrop").classList.add("open");
+  pushAppHistoryState({naghamModal:"trackMenu"});
+}
+function closeTrackMenu(){
+  $("trackMenuBackdrop").classList.remove("open");
+  activeMenuTrackId=null;
+}
+$("trackMenuBackdrop").addEventListener("click",e=>{
+  if(e.target===$("trackMenuBackdrop"))closeModalWithHistory();
+});
+$("trackMenuShare").addEventListener("click",()=>{
+  const t=tracks.find(x=>x.id===activeMenuTrackId);
+  if(!t)return;
+  if(t.uri&&window.NaghamMediaPlayer){
+    NaghamMediaPlayer.share(t.uri,t.name);
+  }else{
+    showToast("المشاركة متاحة لمقاطع هاتفك المباشرة");
+  }
+  closeTrackMenu();
+});
+$("trackMenuDelete").addEventListener("click",async()=>{
+  if(!activeMenuTrackId)return;
+  const id=activeMenuTrackId;
+  closeTrackMenu();
+  const ok=await moveTrackToTrashById(id,"محذوف من القائمة");
+  if(ok)showToast("تم حذف المقطع ونقله إلى السلة فوراً");
+});
+$("trackMenuTrim").addEventListener("click",()=>{
+  const t=tracks.find(x=>x.id===activeMenuTrackId);
+  if(t?.uri&&window.NaghamMediaPlayer){
+    NaghamMediaPlayer.edit(t.uri,t.name);
+  }else{
+    showToast("القص متاح لمقاطع هاتفك المباشرة");
+  }
+  closeTrackMenu();
+});
+
 $("lastResumeBanner").addEventListener("click",async()=>{
   const targetId=(lastListenedId&&tracks.some(x=>x.id===lastListenedId))?lastListenedId:(currentId||tracks[0]?.id);
   if(!targetId){showToast("لا يوجد مقطع محفوظ بعد");return;}
   await playTrackById(targetId,true);
 });
+if($("lastResumeFloat")){
+  $("lastResumeFloat").addEventListener("click",()=>$("lastResumeBanner").click());
+}
 
 /* ==================== تطبيق طبقة الصوت وسرعة التشغيل ==================== */
 function applyAudioPitchAndRate(){
@@ -3676,7 +3814,6 @@ document.addEventListener("keydown",e=>{
 
   await autoPurgeDuplicatesToTrash(false);
   await refreshData();
-  await syncDeviceAudioLibrary(false);
   updateLastResumeBanner();
 })();
 })();

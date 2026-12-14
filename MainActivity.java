@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setDefaultTextEncodingName("UTF-8");
+        s.setTextZoom(100);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -76,8 +77,7 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "video/*"});
+                intent.setType("audio/*");
                 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                         | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
@@ -141,10 +141,8 @@ public class MainActivity extends Activity {
 
     private void requestMediaPermissions() {
         if (Build.VERSION.SDK_INT >= 33) {
-            String[] permissions = {"android.permission.READ_MEDIA_AUDIO",
-                    "android.permission.READ_MEDIA_VIDEO"};
-            if (ContextCompat.checkSelfPermission(this, permissions[0]) != PackageManager.PERMISSION_GRANTED
-                    || ContextCompat.checkSelfPermission(this, permissions[1]) != PackageManager.PERMISSION_GRANTED) {
+            String[] permissions = {"android.permission.READ_MEDIA_AUDIO"};
+            if (ContextCompat.checkSelfPermission(this, permissions[0]) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this, permissions, MEDIA_PERMISSION_REQUEST);
             }
         } else if (Build.VERSION.SDK_INT <= 32) {

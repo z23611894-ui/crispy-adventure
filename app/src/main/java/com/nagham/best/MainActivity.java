@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     private final Handler nativePlayerHandler = new Handler(Looper.getMainLooper());
     private boolean nativePlayerLooping;
     private boolean nativePlayerMuted;
+    private boolean nativePendingPlay;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -68,6 +69,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setDefaultTextEncodingName("UTF-8");
+        s.setTextZoom(100);
         webView.addJavascriptInterface(new DeviceMediaBridge(), "NaghamMedia");
         webView.addJavascriptInterface(new NativeMediaBridge(), "NaghamMediaPlayer");
 
@@ -91,8 +93,7 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "video/*"});
+                intent.setType("audio/*");
                 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                         | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
@@ -156,10 +157,8 @@ public class MainActivity extends Activity {
 
     private void requestMediaPermissions() {
         if (Build.VERSION.SDK_INT >= 33) {
-            String[] permissions = {"android.permission.READ_MEDIA_AUDIO",
-                    "android.permission.READ_MEDIA_VIDEO"};
-            if (ContextCompat.checkSelfPermission(this, permissions[0]) != PackageManager.PERMISSION_GRANTED
-                    || ContextCompat.checkSelfPermission(this, permissions[1]) != PackageManager.PERMISSION_GRANTED) {
+            String[] permissions = {"android.permission.READ_MEDIA_AUDIO"};
+            if (ContextCompat.checkSelfPermission(this, permissions[0]) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this, permissions, MEDIA_PERMISSION_REQUEST);
             }
         } else if (Build.VERSION.SDK_INT <= 32) {
@@ -230,8 +229,14 @@ public class MainActivity extends Activity {
     private final class NativeMediaBridge {
         @JavascriptInterface
         public boolean open(String uriString, int startMilliseconds) {
+            return open(uriString, startMilliseconds, false);
+        }
+
+        @JavascriptInterface
+        public boolean open(String uriString, int startMilliseconds, boolean playWhenReady) {
             if (uriString == null || uriString.isEmpty()) return false;
             try {
+                nativePendingPlay = playWhenReady;
                 if (nativeMediaPlayer != null) {
                     nativeMediaPlayer.reset();
                 } else {
@@ -242,6 +247,12 @@ public class MainActivity extends Activity {
                 nativeMediaPlayer.setOnPreparedListener(mp -> nativePlayerHandler.post(() -> {
                     if (startMilliseconds > 0) {
                         mp.seekTo(Math.min(startMilliseconds, mp.getDuration()));
+                    }
+                    if (playWhenReady || nativePendingPlay) {
+                        mp.start();
+                        nativePendingPlay = false;
+                        webView.evaluateJavascript(
+                                "if(window.__nativeAudioPlay)window.__nativeAudioPlay();", null);
                     }
                     webView.evaluateJavascript(
                             "if(window.__nativeAudioLoaded)window.__nativeAudioLoaded("
@@ -271,8 +282,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void play() {
             try {
-                if (nativeMediaPlayer != null && !nativeMediaPlayer.isPlaying()) {
-                    nativeMediaPlayer.start();
+                nativePendingPlay = true;
+                if (nativeMediaPlayer != null) {
+                    try {
+                        nativeMediaPlayer.start();
+                        nativePendingPlay = false;
+                    } catch (IllegalStateException ignored) {}
                     webView.evaluateJavascript(
                             "if(window.__nativeAudioPlay)window.__nativeAudioPlay();", null);
                 }
@@ -282,6 +297,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void pause() {
             try {
+                nativePendingPlay = false;
                 if (nativeMediaPlayer != null && nativeMediaPlayer.isPlaying()) {
                     nativeMediaPlayer.pause();
                 }
@@ -362,6 +378,36 @@ public class MainActivity extends Activity {
                 params.setPitch(Math.max(0.5f, Math.min(2f, pitch)));
                 nativeMediaPlayer.setPlaybackParams(params);
             } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void share(String uriString, String title) {
+            if (uriString == null || uriString.isEmpty()) return;
+            try {
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("audio/*");
+                intent.putExtra(Intent.EXTRA_STREAM, Uri.parse(uriString));
+                intent.putExtra(Intent.EXTRA_TITLE, title);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                MainActivity.this.startActivity(Intent.createChooser(intent, "مشاركة المقطع"));
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "تعذر مشاركة المقطع", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        @JavascriptInterface
+        public void edit(String uriString, String title) {
+            if (uriString == null || uriString.isEmpty()) return;
+            try {
+                Intent intent = new Intent(Intent.ACTION_EDIT);
+                intent.setDataAndType(Uri.parse(uriString), "audio/*");
+                intent.putExtra(Intent.EXTRA_TITLE, title);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                MainActivity.this.startActivity(Intent.createChooser(intent, "قص المقطع"));
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "لا يوجد محرر صوت متاح لهذا الملف", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
