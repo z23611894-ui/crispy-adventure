@@ -1647,7 +1647,141 @@ let mediaArtworkUrl=null;
 let isImporting=false;
 let pendingMetaWritePromise=Promise.resolve();
 
-const audio=document.querySelector("#audio"),$=id=>document.querySelector("#"+id);
+const fallbackAudio=document.querySelector("#audio");
+class NativeAndroidAudioAdapter {
+  constructor(){
+    this.nativeActive=false;
+    this.nativeSrc="";
+    this.nativeDuration=0;
+    this.nativeLoop=false;
+    this.nativeMuted=false;
+    this.nativePlaybackRate=1;
+    this.listeners={};
+    this.nativeTimer=null;
+  }
+  set src(value){
+    const next=String(value||"");
+    if(next.startsWith("content://")&&window.NaghamMediaPlayer){
+      this.nativeActive=true;
+      this.nativeSrc=next;
+      this.nativeDuration=0;
+      try{fallbackAudio.removeAttribute("src");fallbackAudio.load();}catch{}
+      NaghamMediaPlayer.open(next,0);
+      this._startNativeTimer();
+      return;
+    }
+    this.nativeActive=false;
+    this.nativeSrc="";
+    if(next)fallbackAudio.src=next;
+  }
+  get src(){
+    return this.nativeActive?this.nativeSrc:(fallbackAudio.src||"");
+  }
+  get duration(){
+    if(this.nativeActive){
+      const ms=NaghamMediaPlayer.getDuration();
+      return ms>0?ms/1000:0;
+    }
+    return Number.isFinite(fallbackAudio.duration)?fallbackAudio.duration:0;
+  }
+  get currentTime(){
+    if(this.nativeActive)return NaghamMediaPlayer.getPosition()/1000;
+    return Number.isFinite(fallbackAudio.currentTime)?fallbackAudio.currentTime:0;
+  }
+  set currentTime(value){
+    if(this.nativeActive){
+      NaghamMediaPlayer.seekTo(Math.max(0,Math.round(Number(value||0)*1000)));
+      return;
+    }
+    try{fallbackAudio.currentTime=Number(value)||0;}catch{}
+  }
+  get paused(){
+    if(this.nativeActive)return !NaghamMediaPlayer.isPlaying();
+    return fallbackAudio.paused;
+  }
+  get muted(){return this.nativeActive?this.nativeMuted:fallbackAudio.muted;}
+  set muted(value){
+    this.nativeMuted=!!value;
+    if(this.nativeActive)NaghamMediaPlayer.setMuted(this.nativeMuted);
+    else fallbackAudio.muted=this.nativeMuted;
+  }
+  get loop(){return this.nativeActive?this.nativeLoop:fallbackAudio.loop;}
+  set loop(value){
+    this.nativeLoop=!!value;
+    if(this.nativeActive)NaghamMediaPlayer.setLooping(this.nativeLoop);
+    else fallbackAudio.loop=this.nativeLoop;
+  }
+  get playbackRate(){return this.nativeActive?this.nativePlaybackRate:fallbackAudio.playbackRate;}
+  set playbackRate(value){
+    this.nativePlaybackRate=Number(value)||1;
+    if(this.nativeActive)NaghamMediaPlayer.setPlaybackParams(this.nativePlaybackRate,1);
+    else fallbackAudio.playbackRate=this.nativePlaybackRate;
+  }
+  load(){
+    if(this.nativeActive&&this.nativeSrc)NaghamMediaPlayer.open(this.nativeSrc,0);
+  }
+  async play(){
+    if(this.nativeActive){
+      NaghamMediaPlayer.play();
+      return;
+    }
+    return fallbackAudio.play();
+  }
+  pause(){
+    if(this.nativeActive){
+      NaghamMediaPlayer.pause();
+      return;
+    }
+    fallbackAudio.pause();
+  }
+  addEventListener(type,handler){
+    if(!this.listeners[type])this.listeners[type]=[];
+    this.listeners[type].push(handler);
+  }
+  removeEventListener(type,handler){
+    if(!this.listeners[type])return;
+    this.listeners[type]=this.listeners[type].filter(h=>h!==handler);
+  }
+  removeAttribute(name){
+    if(name==="src"){
+      this.nativeActive=false;
+      this.nativeSrc="";
+      NaghamMediaPlayer?.stop();
+    }
+  }
+  _emit(type){
+    const event={type};
+    (this.listeners[type]||[]).forEach(handler=>handler(event));
+    if(typeof this["on"+type]==="function")this["on"+type](event);
+  }
+  _startNativeTimer(){
+    if(this.nativeTimer)return;
+    this.nativeTimer=setInterval(()=>{
+      if(this.nativeActive)_emitNativeAudioTimeUpdate();
+    },250);
+  }
+}
+const audio=new NativeAndroidAudioAdapter();
+const $=id=>document.querySelector("#"+id);
+
+["timeupdate","seeked","ended","play","pause","loadedmetadata","loadeddata","canplay"].forEach(type=>{
+  fallbackAudio.addEventListener(type,()=>audio._emit(type));
+});
+
+window.__nativeAudioLoaded=durationMs=>{
+  audio.nativeDuration=durationMs/1000;
+  audio._emit("loadedmetadata");
+  audio._emit("loadeddata");
+  audio._emit("canplay");
+};
+window.__nativeAudioEnded=()=>audio._emit("ended");
+window.__nativeAudioPlay=()=>audio._emit("play");
+window.__nativeAudioPause=()=>audio._emit("pause");
+window.__nativeAudioSeeked=()=>audio._emit("seeked");
+window.__nativeAudioError=(what,extra)=>showToast("تعذر تشغيل الملف الصوتي");
+function _emitNativeAudioTimeUpdate(){
+  if(audio.nativeActive)audio._emit("timeupdate");
+}
 
 /* ==================== محرك طبقة صوت خفيف ==================== */
 const PITCH_PRESETS = [-2, -1, 1, 2];
@@ -2535,6 +2669,9 @@ function applyAudioPitchAndRate(){
   if("webkitPreservesPitch" in audio)audio.webkitPreservesPitch=preserve;
   if("mozPreservesPitch" in audio)audio.mozPreservesPitch=preserve;
   audio.playbackRate=effectiveRate;
+  if(audio.nativeActive&&window.NaghamMediaPlayer){
+    NaghamMediaPlayer.setPlaybackParams(effectiveRate,pitchRatio);
+  }
   syncMediaSessionPosition();
 }
 

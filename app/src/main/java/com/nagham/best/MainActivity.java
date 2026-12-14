@@ -11,6 +11,9 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.database.Cursor;
+import android.media.MediaPlayer;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -35,6 +38,10 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4107;
     private static final int MEDIA_PERMISSION_REQUEST = 4108;
     private WebViewAssetLoader assetLoader;
+    private MediaPlayer nativeMediaPlayer;
+    private final Handler nativePlayerHandler = new Handler(Looper.getMainLooper());
+    private boolean nativePlayerLooping;
+    private boolean nativePlayerMuted;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -62,6 +69,7 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setDefaultTextEncodingName("UTF-8");
         webView.addJavascriptInterface(new DeviceMediaBridge(), "NaghamMedia");
+        webView.addJavascriptInterface(new NativeMediaBridge(), "NaghamMediaPlayer");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -219,6 +227,144 @@ public class MainActivity extends Activity {
         }
     }
 
+    private final class NativeMediaBridge {
+        @JavascriptInterface
+        public boolean open(String uriString, int startMilliseconds) {
+            if (uriString == null || uriString.isEmpty()) return false;
+            try {
+                if (nativeMediaPlayer != null) {
+                    nativeMediaPlayer.reset();
+                } else {
+                    nativeMediaPlayer = new MediaPlayer();
+                }
+                nativeMediaPlayer.setLooping(nativePlayerLooping);
+                nativeMediaPlayer.setVolume(nativePlayerMuted ? 0f : 1f, nativePlayerMuted ? 0f : 1f);
+                nativeMediaPlayer.setOnPreparedListener(mp -> nativePlayerHandler.post(() -> {
+                    if (startMilliseconds > 0) {
+                        mp.seekTo(Math.min(startMilliseconds, mp.getDuration()));
+                    }
+                    webView.evaluateJavascript(
+                            "if(window.__nativeAudioLoaded)window.__nativeAudioLoaded("
+                                    + mp.getDuration() + ");", null);
+                }));
+                nativeMediaPlayer.setOnCompletionListener(mp -> nativePlayerHandler.post(() ->
+                        webView.evaluateJavascript(
+                                "if(window.__nativeAudioEnded)window.__nativeAudioEnded();", null)));
+                nativeMediaPlayer.setOnErrorListener((mp, what, extra) -> {
+                    nativePlayerHandler.post(() ->
+                            webView.evaluateJavascript(
+                                    "if(window.__nativeAudioError)window.__nativeAudioError("
+                                            + what + "," + extra + ");", null));
+                    return true;
+                });
+                nativeMediaPlayer.setDataSource(MainActivity.this, Uri.parse(uriString));
+                nativeMediaPlayer.prepareAsync();
+                return true;
+            } catch (Exception e) {
+                nativePlayerHandler.post(() ->
+                        webView.evaluateJavascript(
+                                "if(window.__nativeAudioError)window.__nativeAudioError(-1,-1);", null));
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void play() {
+            try {
+                if (nativeMediaPlayer != null && !nativeMediaPlayer.isPlaying()) {
+                    nativeMediaPlayer.start();
+                    webView.evaluateJavascript(
+                            "if(window.__nativeAudioPlay)window.__nativeAudioPlay();", null);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void pause() {
+            try {
+                if (nativeMediaPlayer != null && nativeMediaPlayer.isPlaying()) {
+                    nativeMediaPlayer.pause();
+                }
+                webView.evaluateJavascript(
+                        "if(window.__nativeAudioPause)window.__nativeAudioPause();", null);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            try {
+                if (nativeMediaPlayer != null) {
+                    nativeMediaPlayer.stop();
+                    nativeMediaPlayer.reset();
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void seekTo(int milliseconds) {
+            try {
+                if (nativeMediaPlayer != null) {
+                    nativeMediaPlayer.seekTo(Math.max(0, milliseconds));
+                    webView.evaluateJavascript(
+                            "if(window.__nativeAudioSeeked)window.__nativeAudioSeeked();", null);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public int getDuration() {
+            try {
+                return nativeMediaPlayer == null ? 0 : nativeMediaPlayer.getDuration();
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public int getPosition() {
+            try {
+                return nativeMediaPlayer == null ? 0 : nativeMediaPlayer.getCurrentPosition();
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean isPlaying() {
+            try {
+                return nativeMediaPlayer != null && nativeMediaPlayer.isPlaying();
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void setLooping(boolean looping) {
+            nativePlayerLooping = looping;
+            if (nativeMediaPlayer != null) nativeMediaPlayer.setLooping(looping);
+        }
+
+        @JavascriptInterface
+        public void setMuted(boolean muted) {
+            nativePlayerMuted = muted;
+            if (nativeMediaPlayer != null) {
+                float volume = muted ? 0f : 1f;
+                nativeMediaPlayer.setVolume(volume, volume);
+            }
+        }
+
+        @JavascriptInterface
+        public void setPlaybackParams(float speed, float pitch) {
+            if (nativeMediaPlayer == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+            try {
+                android.media.PlaybackParams params = nativeMediaPlayer.getPlaybackParams();
+                params.setSpeed(Math.max(0.5f, Math.min(2f, speed)));
+                params.setPitch(Math.max(0.5f, Math.min(2f, pitch)));
+                nativeMediaPlayer.setPlaybackParams(params);
+            } catch (Exception ignored) {}
+        }
+    }
+
     private void persistReadPermission(Uri uri, int takeFlags) {
         try {
             getContentResolver().takePersistableUriPermission(uri, takeFlags);
@@ -237,6 +383,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
+        if (nativeMediaPlayer != null) {
+            try {
+                nativeMediaPlayer.stop();
+            } catch (Exception ignored) {}
+            nativeMediaPlayer.release();
+            nativeMediaPlayer = null;
+        }
         if (webView != null) { webView.stopLoading(); webView.destroy(); webView = null; }
         super.onDestroy();
     }
