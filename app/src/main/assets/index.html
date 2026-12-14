@@ -1,0 +1,3494 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نغم الأفضل — مكتبتي الصوتية (HD)</title>
+<style>
+:root {
+  --bg-deep: #000000;
+  --gold-bright: #f3d79e;
+  --gold-mid: #c59b5f;
+  --platinum-light: #e2e8f0;
+  --platinum-mid: #94a3b8;
+  --obsidian-top: #141923;
+  --obsidian-mid: #0a0d13;
+  --obsidian-deep: #030407;
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+
+  /* تصميم التيتانيوم الفضي المصقول مع بريق الذهب الملكي النابع من الوسط */
+  --gem-bg:
+    radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.34) 0%, rgba(217, 119, 6, 0.14) 44%, transparent 74%),
+    linear-gradient(160deg, #3a4559 0%, #222938 48%, #131822 100%);
+  --gem-main-bg:
+    radial-gradient(circle at 50% 48%, rgba(253, 224, 71, 0.52) 0%, rgba(245, 158, 11, 0.24) 46%, transparent 76%),
+    linear-gradient(160deg, #4b5870 0%, #2b3446 48%, #171d29 100%);
+  --gem-active-bg:
+    radial-gradient(circle at 50% 48%, rgba(254, 240, 138, 0.62) 0%, rgba(245, 158, 11, 0.3) 48%, transparent 78%),
+    linear-gradient(160deg, #566580 0%, #333e54 50%, #1b2230 100%);
+  --orb-bg: var(--gem-bg);
+  --orb-main-bg: var(--gem-main-bg);
+  --track-lux: linear-gradient(90deg, #64748b 0%, #e2e8f0 36%, #fde68a 70%, #f59e0b 100%);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  background: #000000;
+  color: var(--ink);
+  font-family: Tahoma, system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+button, input, select { font: inherit; }
+button { border: 0; cursor: pointer; transition: transform .12s ease; }
+button:active { transform: scale(.96); }
+
+.svg-ico {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 14px 16px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #000000;
+}
+
+.view { display: none; }
+.view.active { display: flex; flex-direction: column; flex: 1; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 11px;
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+
+.logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: var(--gem-main-bg);
+  color: #fffbeb;
+  border: 1.5px solid #fde68a;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9), 0 0 16px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.title { font-size: 18px; font-weight: bold; margin: 0; color: var(--gold-bright); text-shadow: 0 0 14px rgba(243, 215, 158, 0.2); }
+.muted { color: #cbd5e1; font-size: 12px; }
+
+.btn-primary {
+  background: var(--gem-main-bg);
+  color: #fffbeb;
+  border-radius: 15px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: bold;
+  border: 1.5px solid #fde68a;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.9), 0 0 14px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-soft, .btn-ghost {
+  background: var(--gem-bg);
+  color: #fef3c7;
+  border: 1.3px solid rgba(226, 232, 240, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  border-radius: 14px;
+  padding: 7px 11px;
+  font-size: 11.5px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-soft:hover, .btn-ghost:hover {
+  border-color: #fde68a;
+  color: #ffffff;
+}
+
+/* شريط مؤقت النوم النشط */
+.sleep-live-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  margin-bottom: 10px;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #1b2230 0%, #2a2112 55%, #161c28 100%);
+  border: 1.4px solid #fde68a;
+  color: #fef3c7;
+  font-size: 12.5px;
+  font-weight: bold;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.sleep-live-banner.show { display: flex; }
+.sleep-cancel-pill {
+  background: rgba(225, 29, 72, 0.26);
+  color: #fecdd3;
+  border: 1px solid #fb7185;
+  border-radius: 12px;
+  padding: 4px 11px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* شريط متابعة آخر مقطع — تصميم تيتانيوم وذهب ملكي بارز */
+.last-resume-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 11px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 82% 50%, rgba(251, 191, 36, 0.22) 0%, transparent 62%),
+    linear-gradient(135deg, #273042 0%, #19202e 58%, #281f12 100%);
+  color: #fffbeb;
+  border: 1.5px solid rgba(253, 230, 138, 0.65);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+}
+.last-resume-banner.show { display: flex; }
+.last-resume-sub { font-size: 11px; color: #e2e8f0; margin-bottom: 3px; }
+.last-resume-title { font-size: 13.5px; font-weight: bold; color: #fef3c7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.last-resume-cta {
+  background: var(--gem-main-bg);
+  color: #fffbeb;
+  border: 1.3px solid #fde68a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  border-radius: 13px;
+  padding: 7px 12px;
+  font-weight: bold;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* مربع البحث الملكي المصقول */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: linear-gradient(180deg, #1b2230 0%, #111620 100%);
+  border: 1.4px solid rgba(226, 232, 240, 0.42);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  padding: 7px 13px;
+  margin-bottom: 11px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.search-box:focus-within {
+  border-color: #fde68a;
+  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.search-icon-badge {
+  width: 33px;
+  height: 33px;
+  border-radius: 11px;
+  background: var(--gem-main-bg);
+  border: 1.3px solid #fde68a;
+  color: #fffbeb;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #fffbeb;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 4px 2px;
+  outline: none;
+}
+.search-input::placeholder {
+  color: #cbd5e1;
+  font-weight: normal;
+}
+.search-clear {
+  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--gem-bg);
+  border: 1px solid rgba(253, 230, 138, 0.55);
+  color: #fffbeb;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+.search-clear.show { display: inline-flex; }
+
+.upload { position: relative; overflow: hidden; }
+.upload input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+.card {
+  background: linear-gradient(180deg, #111620 0%, #080b11 100%);
+  border: 1.4px solid rgba(253, 230, 138, 0.42);
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.library-head {
+  padding: 13px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  border-bottom: 1px solid rgba(253, 230, 138, 0.24);
+  background: linear-gradient(180deg, #1b2230 0%, #121722 100%);
+  border-radius: 21px 21px 0 0;
+}
+.head-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.playlist {
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: linear-gradient(180deg, #0b0e15 0%, #040609 100%);
+  border-radius: 0 0 21px 21px;
+}
+
+.song {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 17px;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 88% 50%, rgba(251, 191, 36, 0.14) 0%, transparent 52%),
+    linear-gradient(145deg, #273042 0%, #19202e 55%, #121722 100%);
+  border: 1.3px solid rgba(226, 232, 240, 0.36);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.song:active { transform: scale(0.985); }
+.song.current {
+  background:
+    radial-gradient(circle at 85% 50%, rgba(253, 224, 71, 0.32) 0%, transparent 58%),
+    linear-gradient(145deg, #38445c 0%, #242d3e 54%, #2b2112 100%);
+  border: 1.6px solid #fde68a;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.92), 0 0 18px rgba(251, 191, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+.song-index {
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--gem-bg);
+  color: #fef3c7;
+  flex-shrink: 0;
+  border: 1.4px solid rgba(253, 230, 138, 0.58);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+.song.current .song-index {
+  background: var(--gem-main-bg);
+  border-color: #fef3c7;
+  color: #ffffff;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.9), 0 0 14px rgba(251, 191, 36, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+.song-info { min-width: 0; flex: 1; }
+.song-name {
+  font-weight: bold;
+  font-size: 13.5px;
+  color: #fef3c7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 5px;
+}
+.song.current .song-name { color: #ffffff; }
+.song-meta { font-size: 11.5px; color: #e2e8f0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.badge {
+  background: linear-gradient(180deg, #1b2230 0%, #10151f 100%);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.55);
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  font-weight: bold;
+}
+.delete {
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  background: var(--gem-bg);
+  border: 1.3px solid rgba(226, 232, 240, 0.48);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #f8fafc;
+  display: grid;
+  place-items: center;
+}
+.delete:hover { border-color: #fb7185; color: #fecdd3; }
+.empty { text-align: center; padding: 38px 16px; background: transparent; }
+.empty-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  color: #fffbeb;
+  background: var(--gem-main-bg);
+  border: 1.7px solid #fde68a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.9), 0 0 18px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  display: grid;
+  place-items: center;
+}
+
+.mini-bar {
+  margin-top: 12px;
+  padding: 11px 14px;
+  background: linear-gradient(135deg, #273042 0%, #171d29 60%, #241b10 100%);
+  border: 1.5px solid #fde68a;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+.mini-bar.show { display: flex; }
+.mini-title { font-weight: bold; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fffbeb; }
+
+/* ==================== واجهة المشغل الفاخرة ==================== */
+.player-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.player-top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nav-pill-group {
+  display: inline-flex;
+  align-items: center;
+  background: #07090e;
+  border: 1.3px solid rgba(197, 155, 95, 0.36);
+  border-radius: 16px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.nav-pill-btn {
+  background: transparent;
+  color: #cbd5e1;
+  border-radius: 13px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: bold;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.nav-pill-btn:hover { color: var(--gold-bright); }
+.nav-pill-btn.active {
+  background: var(--gem-bg);
+  color: var(--gold-bright);
+  border: 1px solid rgba(243, 215, 158, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.player-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.top-add-audio-btn {
+  background: linear-gradient(180deg, #0e121a 0%, #05070b 100%);
+  color: var(--gold-bright);
+  border: 1.3px solid rgba(197, 155, 95, 0.52);
+  border-radius: 15px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.top-settings-orb {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--gem-bg);
+  color: var(--gold-bright);
+  border: 1.3px solid rgba(243, 215, 158, 0.54);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* البطاقة الوسطى: العلامة الموسيقية/الصورة تشغل 70% من الواجهة والموجة الصوتية شريط أفقي صغير في الأسفل */
+.player-center-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 12px 12px 10px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #090c13 0%, #040508 55%, #000000 100%);
+  border: 1.3px solid rgba(197, 155, 95, 0.36);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.player-shell.is-playing .player-center-stage {
+  border-color: rgba(243, 215, 158, 0.64);
+  box-shadow: 0 10px 34px rgba(243, 215, 158, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* مساحة العلامة الموسيقية الكبرى (70% من الشاشة) وتستقبل الصورة من الاستديو بلا أي كتابة عليها */
+.music-hero-frame {
+  position: relative;
+  flex: 7;
+  min-height: 230px;
+  width: 100%;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 42%, rgba(243, 215, 158, 0.08) 0%, rgba(15, 23, 42, 0.45) 55%, #020305 100%);
+  border: 1.3px solid rgba(197, 155, 95, 0.42);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 6px 20px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 3;
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform, opacity;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.music-hero-frame.is-swiping {
+  transition: none;
+}
+.music-hero-frame:active:not(.is-swiping) {
+  transform: scale(0.99);
+}
+.player-shell.is-playing .music-hero-frame {
+  border-color: rgba(243, 215, 158, 0.68);
+}
+
+/* طبقة الصورة المخصصة داخل إطار العلامة الموسيقية — صافية تماماً بلا أي كتابة عليها */
+.stage-custom-wallpaper {
+  position: absolute;
+  inset: 0;
+  display: none;
+  z-index: 4;
+}
+.stage-custom-wallpaper.show {
+  display: block;
+}
+.stage-custom-wallpaper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.album-orb {
+  width: 104px;
+  height: 104px;
+  border-radius: 28px;
+  background: var(--gem-main-bg);
+  border: 1.8px solid rgba(243, 215, 158, 0.62);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 18px rgba(243, 215, 158, 0.16);
+  display: grid;
+  place-items: center;
+  color: var(--gold-bright);
+  margin-bottom: 14px;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease, transform 0.2s ease;
+}
+.album-orb svg {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
+}
+.player-shell.is-playing .album-orb {
+  border-color: #fef3c7;
+  color: #fffbeb;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.95), 0 0 24px rgba(243, 215, 158, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.music-hero-frame.has-custom-wallpaper .album-orb,
+.music-hero-frame.has-custom-wallpaper .track-card {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.track-card {
+  position: relative;
+  padding: 2px 12px 4px;
+  text-align: center;
+  touch-action: pan-y;
+  z-index: 3;
+  width: 100%;
+}
+
+.track-title {
+  margin: 0 0 5px;
+  font-size: 17.5px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease, text-shadow 0.35s ease;
+}
+.track-title.switching {
+  opacity: 0.25;
+  transform: translateY(4px);
+}
+.player-shell.is-playing .track-title {
+  text-shadow: 0 0 14px rgba(243, 215, 158, 0.24);
+}
+
+.track-sub-meta { margin: 0; font-size: 12px; color: var(--muted); transition: color 0.3s ease; }
+
+/* الموجة الصوتية الأفقية الصغيرة والمكثفة في الأسفل مباشرة فوق صف ضبط الوقت والتكرار وشريط التمرير */
+.wave-wrap {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 4px;
+  z-index: 2;
+}
+#waveCanvas { width: 100%; height: 100%; display: block; }
+
+/* صف زر المؤقتات (يمين) + التوقيت (وسط) + تكرار المقطع (يسار) */
+.mid-status-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 2px 4px 0;
+  z-index: 4;
+}
+
+.mini-action-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 72px;
+}
+
+.mini-orb {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--gem-bg);
+  border: 1.5px solid rgba(253, 230, 138, 0.68);
+  color: #fffbeb;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.92), 0 0 12px rgba(243, 215, 158, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+.mini-orb:active {
+  transform: scale(0.92);
+  border-color: #fef3c7;
+}
+.mini-orb svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+.mini-orb.active {
+  background: var(--gem-active-bg);
+  border-color: #fef3c7;
+  box-shadow: 0 0 18px rgba(243, 215, 158, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: #fffbeb;
+}
+.mini-orb.active + .mini-label {
+  color: #fef3c7;
+}
+.mini-label { font-size: 11px; color: var(--gold-bright); font-weight: 600; transition: color 0.25s ease; }
+
+.time-readout {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+.time-cur { color: var(--gold-bright); }
+.time-sep { color: #64748b; margin: 0 4px; }
+.time-dur { color: #94a3b8; }
+
+/* منطقة التحكم السفلية الثابتة في أسفل الشاشة */
+.player-bottom-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+/* ==================== لوحة المؤقتات والتقدم فوق شريط التمرير ==================== */
+.timers-drawer {
+  display: none;
+  margin: 2px 2px 4px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #06080d;
+  border: 1.4px solid var(--gold-mid);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.95);
+}
+.timers-drawer.open {
+  display: block;
+  animation: drawerFadeIn 0.22s ease;
+}
+@keyframes drawerFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.timers-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.timer-stat-box {
+  background: #000000;
+  border: 1.4px solid var(--gold-mid);
+  border-radius: 16px;
+  padding: 10px 8px;
+  text-align: center;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+.timer-stat-label { font-size: 11px; color: var(--gold-bright); margin-bottom: 4px; font-weight: bold; }
+.timer-stat-val { font-size: 18px; font-weight: 800; color: #ffffff; direction: ltr; font-variant-numeric: tabular-nums; }
+
+.timers-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.timer-unit-box {
+  background: #000000;
+  border: 1.3px solid var(--gold-mid);
+  border-radius: 14px;
+  padding: 6px 4px;
+  text-align: center;
+}
+.timer-unit-label { display: block; font-size: 10.5px; color: var(--gold-bright); margin-bottom: 2px; font-weight: bold; }
+.timer-unit-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  outline: none;
+  padding: 2px 0;
+}
+.timer-go-btn {
+  background: var(--gem-main-bg);
+  border: 1.4px solid var(--gold-bright);
+  border-radius: 14px;
+  color: #fffbeb;
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ==================== شريط التمرير الفائق السلاسة ==================== */
+.scrubber-section {
+  padding: 4px 6px 0;
+  direction: ltr;
+  touch-action: none;
+}
+.scrubber-track-outer {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: #06080d;
+  border: 1.3px solid rgba(197, 155, 95, 0.52);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.scrubber-track-outer.is-scrubbing {
+  border-color: var(--gold-bright);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 14px rgba(243, 215, 158, 0.28);
+}
+.scrubber-fill {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 1px;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #64748b 0%, #cbd5e1 38%, #f3d79e 72%, #d97706 100%);
+  box-shadow: 0 0 8px rgba(243, 215, 158, 0.3);
+  pointer-events: none;
+}
+.scrubber-unfilled-wave {
+  position: absolute;
+  inset: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(148, 163, 184, 0.1) 45%, rgba(226, 232, 240, 0.16) 100%);
+  pointer-events: none;
+}
+.scrubber-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  width: 19px;
+  height: 25px;
+  border-radius: 7px;
+  background: var(--gem-main-bg);
+  border: 1.5px solid var(--gold-bright);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+  z-index: 3;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+.scrubber-track-outer.is-scrubbing .scrubber-thumb {
+  transform: translate(-50%, -50%) scale(1.14);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.95), 0 0 12px rgba(243, 215, 158, 0.55);
+}
+.scrubber-label {
+  text-align: right;
+  padding-right: 34px;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+  direction: rtl;
+}
+
+/* أزرار التحكم الخمسة بتصميم التيتانيوم الفضي المصقول وبريق الذهب النابع من الوسط */
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0 2px;
+  text-align: center;
+}
+.ctrl-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.orb-btn, .orb-btn.orb-nav-violet {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 17px;
+  background: var(--gem-bg);
+  border: 1.6px solid rgba(226, 232, 240, 0.62);
+  color: #ffffff;
+  box-shadow:
+    0 7px 18px rgba(0, 0, 0, 0.94),
+    0 0 14px rgba(226, 232, 240, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75);
+  display: grid;
+  place-items: center;
+  transition: transform 0.13s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+.orb-btn:hover, .orb-btn.orb-nav-violet:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  box-shadow:
+    0 7px 18px rgba(0, 0, 0, 0.95),
+    0 0 16px rgba(243, 215, 158, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.orb-btn:active, .orb-btn.orb-nav-violet:active {
+  transform: scale(0.91);
+  border-color: #fef3c7;
+  color: #fffbeb;
+}
+.orb-btn svg, .orb-btn.orb-nav-violet svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+
+.orb-btn-main {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  margin-top: -7px;
+  border-radius: 21px;
+  background: var(--gem-main-bg);
+  border: 2px solid #fde68a;
+  color: #ffffff;
+  box-shadow:
+    0 9px 24px rgba(0, 0, 0, 0.95),
+    0 0 24px rgba(251, 191, 36, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8);
+  display: grid;
+  place-items: center;
+  transition: transform 0.13s ease, border-color 0.25s ease, box-shadow 0.3s ease;
+}
+.player-shell.is-playing .orb-btn-main {
+  border-color: #fef3c7;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.95),
+    0 0 26px rgba(243, 215, 158, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.orb-btn-main:active {
+  transform: scale(0.92);
+}
+.orb-btn-main svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92));
+}
+.ctrl-sub-text { font-size: 11px; color: #cbd5e1; line-height: 1.2; font-weight: 600; }
+
+.bottom-bar {
+  margin-top: 6px;
+  padding-top: 8px;
+  padding-bottom: env(safe-area-inset-bottom, 4px);
+  border-top: 1px solid rgba(197, 155, 95, 0.18);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.icon-ghost {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--gem-bg);
+  border: 1.4px solid rgba(253, 230, 138, 0.52);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: #fef3c7;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: color 0.2s ease, transform 0.12s ease, border-color 0.2s ease;
+}
+.icon-ghost:hover { border-color: var(--gold-bright); color: #fffbeb; }
+.icon-ghost:active { transform: scale(0.9); }
+
+@media (max-width: 360px) {
+  .orb-btn, .orb-btn.orb-nav-violet { width: 50px; height: 50px; }
+  .orb-btn-main { width: 62px; height: 62px; }
+  .ctrl-sub-text { font-size: 10px; }
+  .track-title { font-size: 16px; }
+}
+
+/* النوافذ المنبثقة */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px;
+  z-index: 90;
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+  background: #06080d;
+  color: var(--ink);
+  border: 1.4px solid var(--gold-mid);
+  width: 100%;
+  max-width: 500px;
+  border-radius: 22px;
+  padding: 16px;
+  max-height: 86dvh;
+  overflow: auto;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(197, 155, 95, 0.22);
+}
+.modal-title { font-weight: bold; font-size: 15px; margin: 0; color: var(--gold-bright); display: inline-flex; align-items: center; gap: 7px; }
+.close-modal {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--gem-bg);
+  border: 1px solid rgba(243, 215, 158, 0.45);
+  color: var(--gold-bright);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.settings-list { display: grid; gap: 10px; }
+.setting-item { background: #0a0d14; border: 1px solid rgba(197, 155, 95, 0.24); border-radius: 14px; padding: 11px; }
+.setting-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+.setting-head label { font-weight: bold; font-size: 12.5px; color: var(--gold-bright); display: inline-flex; align-items: center; gap: 6px; }
+.mini-reset { background: rgba(226, 232, 240, 0.1); color: var(--gold-bright); border: 1px solid rgba(226, 232, 240, 0.26); font-size: 11px; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+
+.seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.seg-btn { padding: 8px; border-radius: 11px; background: #0e121c; color: #cbd5e1; font-weight: bold; font-size: 12px; border: 1px solid rgba(197, 155, 95, 0.24); }
+.seg-btn.active { background: var(--gem-bg); color: #fffbeb; border-color: var(--gold-bright); }
+
+.sleep-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.sleep-preset-btn {
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: #0e121c;
+  color: var(--gold-bright);
+  font-size: 11.5px;
+  font-weight: bold;
+  border: 1px solid rgba(197, 155, 95, 0.28);
+}
+.sleep-preset-btn:active { background: var(--gem-bg); }
+
+.sleep-row { display: flex; gap: 7px; align-items: center; }
+.sleep-row input { width: 100%; padding: 8px 10px; border: 1px solid rgba(197, 155, 95, 0.38); border-radius: 10px; background: #000000; color: var(--ink); outline: none; }
+.btn-danger-soft {
+  background: rgba(225, 29, 72, 0.2);
+  color: #fecdd3;
+  border: 1px solid rgba(244, 63, 94, 0.55);
+  border-radius: 13px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-danger-soft:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input[type=range].settings-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--track-lux);
+  border: 1px solid rgba(197, 155, 95, 0.42);
+  direction: ltr;
+}
+input[type=range].settings-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--gem-main-bg);
+  border: 1.5px solid var(--gold-bright);
+}
+
+/* نافذة اختيار صورة الواجهة */
+.wallpaper-actions-grid {
+  display: grid;
+  gap: 10px;
+}
+.wallpaper-preview-box {
+  width: 100%;
+  height: 170px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.4px solid var(--gold-mid);
+  background: #000000;
+  display: none;
+}
+.wallpaper-preview-box.show {
+  display: block;
+}
+.wallpaper-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* محول الفيديو والسلة */
+.converter-card { padding: 16px; }
+.drop-zone { border: 1.5px dashed var(--gold-mid); background: #000000; border-radius: 16px; padding: 18px 12px; text-align: center; margin-bottom: 12px; }
+.audio-pick-box { margin: 10px 0; padding: 10px; border-radius: 12px; background: #06080d; border: 1px solid rgba(197, 155, 95, 0.24); display: none; }
+.audio-pick-box.show { display: block; }
+.video-preview-wrap { margin: 12px 0; background: #000000; border-radius: 14px; overflow: hidden; border: 1px solid var(--gold-mid); display: none; }
+.video-preview-wrap.show { display: block; }
+.video-preview-wrap video { width: 100%; max-height: 230px; display: block; }
+.convert-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 8px 0 12px; }
+.progress-track { width: 100%; height: 8px; border-radius: 99px; background: #0d111a; overflow: hidden; margin: 8px 0 14px; display: none; }
+.progress-track.show { display: block; }
+.progress-fill { height: 100%; width: 0%; background: var(--track-lux); }
+.convert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.convert-result { margin-top: 12px; padding: 12px; border-radius: 14px; background: #06080d; border: 1.3px solid var(--gold-mid); display: none; }
+.convert-result.show { display: block; }
+
+.trash-list { display: flex; flex-direction: column; gap: 8px; }
+.trash-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #080b11; border: 1px solid rgba(197, 155, 95, 0.24); border-radius: 12px; padding: 10px; }
+.trash-info { min-width: 0; flex: 1; }
+.trash-name { font-weight: bold; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gold-bright); }
+.btn-restore { background: rgba(226, 232, 240, 0.14); color: #f1f5f9; border: 1px solid #94a3b8; border-radius: 10px; padding: 6px 10px; font-size: 11.5px; }
+.btn-purge { background: rgba(225, 29, 72, 0.22); color: #fecdd3; border: 1px solid #f43f5e; border-radius: 10px; padding: 6px 10px; font-size: 11.5px; }
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  background: #171d29;
+  color: #fffbeb;
+  font-weight: bold;
+  border: 1.5px solid #fde68a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.92);
+  border-radius: 15px;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  transition: .2s;
+  z-index: 120;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ==================== الواجهة الأولى: قائمة الموسيقى ==================== -->
+<section class="view active" id="libraryView">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="title">نغم الأفضل</h1>
+        <div class="muted">مكتبتك الصوتية المحفوظة بالكامل</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button type="button" class="btn-soft" id="openSettingsLibBtn">
+        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>الإعدادات</span>
+      </button>
+      <label class="btn-primary upload">
+        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>استيراد</span>
+        <input id="fileInput" type="file" accept="audio/*" multiple>
+      </label>
+    </div>
+  </div>
+
+  <!-- شريط مؤقت النوم النشط في القائمة -->
+  <div class="sleep-live-banner" id="sleepBannerLib">
+    <span id="sleepBannerLibText">مؤقت النوم نشط</span>
+    <button type="button" class="sleep-cancel-pill" data-cancel-sleep>إلغاء المؤقت</button>
+  </div>
+
+  <div class="last-resume-banner" id="lastResumeBanner" role="button" tabindex="0">
+    <div style="min-width:0;flex:1">
+      <div class="last-resume-sub">آخر مقطع صوتي كنت تستمع إليه</div>
+      <div class="last-resume-title" id="lastResumeTitle">—</div>
+    </div>
+    <span class="last-resume-cta">متابعة الاستماع ←</span>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon-badge" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+      </svg>
+    </span>
+    <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="ابحث عن اسم ملف صوتي واضغط للكتابة...">
+    <button type="button" class="search-clear" id="clearSearchBtn">×</button>
+  </div>
+
+  <div class="card">
+    <div class="library-head">
+      <div>
+        <strong style="color:#fffbeb;font-size:14.5px">قائمة الموسيقى</strong>
+        <div class="muted" id="count">0 ملفات</div>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn-ghost" id="cleanDuplicatesBtn" title="فحص ونقل الملفات المكررة فوراً إلى السلة">
+          <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>إزالة المكرر</span>
+        </button>
+        <button type="button" class="btn-ghost" id="openConverterBtn">
+          <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+          <span>تحويل لفيديو</span>
+        </button>
+        <button type="button" class="btn-ghost" id="openTrashBtn">
+          <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          <span>السلة (<span id="trashCount">0</span>)</span>
+        </button>
+        <button type="button" class="btn-soft" id="openPlayerTopBtn" style="display:none">
+          <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span>المشغل</span>
+        </button>
+      </div>
+    </div>
+    <div class="playlist" id="playlist"></div>
+  </div>
+
+  <div class="mini-bar" id="miniBar">
+    <div style="min-width:0;flex:1">
+      <div class="muted" style="font-size:11px">اضغط للانتقال إلى المشغل</div>
+      <div class="mini-title" id="miniTitle">—</div>
+    </div>
+    <button type="button" class="btn-primary" id="miniPlayBtn" style="padding:8px 13px">
+      <svg id="miniPlaySvg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ==================== الواجهة الثانية: المشغل الفاخر ==================== -->
+<section class="view" id="playerView">
+  <div class="player-top-nav">
+    <div class="nav-pill-group" role="tablist" aria-label="التنقل بين المشغل والمكتبة">
+      <button type="button" class="nav-pill-btn active" id="navPlayerTab">المشغل</button>
+      <button type="button" class="nav-pill-btn" id="backToListBtn">المكتبة (<span id="playerLibCount">0</span>)</button>
+    </div>
+
+    <div class="player-top-actions">
+      <label class="top-add-audio-btn upload">
+        <svg class="svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>إضافة صوتيات</span>
+        <input id="playerFileInput" type="file" accept="audio/*" multiple>
+      </label>
+      <button type="button" class="top-settings-orb" id="openSettingsPlayerTopBtn" title="الإعدادات" aria-label="الإعدادات">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- شريط مؤقت النوم النشط في المشغل -->
+  <div class="sleep-live-banner" id="sleepBannerPlayer">
+    <span id="sleepBannerPlayerText">مؤقت النوم نشط</span>
+    <button type="button" class="sleep-cancel-pill" data-cancel-sleep>إلغاء</button>
+  </div>
+
+  <div class="player-shell">
+    <!-- المربع الأوسط: العلامة الموسيقية/الصورة (70%) في الأعلى والموجة الأفقية الصغيرة في الأسفل -->
+    <div class="player-center-stage" id="playerCenterStage">
+      <!-- إطار العلامة الموسيقية الكبير (70%) — اسحب يميناً أو يساراً للتنقل بين المقاطع واضغط لاختيار صورة من الاستديو -->
+      <div class="music-hero-frame" id="albumOrbBtn" role="button" tabindex="0" title="اسحب أفقياً للتنقل بين المقاطع أو اضغط لاستيراد صورة للواجهة">
+        <!-- طبقة الصورة المستوردة من الاستديو صافية تماماً بدون أي كتابة -->
+        <div class="stage-custom-wallpaper" id="stageWallpaperWrap">
+          <img id="stageWallpaperImg" alt="">
+        </div>
+
+        <div class="album-orb">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+        </div>
+
+        <div class="track-card" id="swipeZone">
+          <h2 class="track-title" id="trackTitle">لا يوجد ملف محدد</h2>
+          <p class="track-sub-meta" id="trackTime">جاهز للتشغيل</p>
+        </div>
+      </div>
+
+      <!-- الموجة الصوتية الأفقية الصغيرة في الأسفل مباشرة فوق التوقيت والتكرار وشريط التمرير -->
+      <div class="wave-wrap">
+        <canvas id="waveCanvas" width="440" height="42"></canvas>
+      </div>
+
+      <!-- صف المؤقتات (يمين) + التوقيت (وسط) + تكرار المقطع (يسار) -->
+      <div class="mid-status-row">
+        <div class="mini-action-col">
+          <button type="button" class="mini-orb" id="toggleTimersBtn" title="ضبط الوقت والمؤقتات">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15 14"/>
+            </svg>
+          </button>
+          <span class="mini-label">ضبط الوقت</span>
+        </div>
+
+        <div class="time-readout">
+          <span class="time-cur" id="elapsed">00:00</span>
+          <span class="time-sep">/</span>
+          <span class="time-dur" id="duration">00:00</span>
+        </div>
+
+        <div class="mini-action-col">
+          <button type="button" class="mini-orb" id="repeatBtn" title="تكرار المقطع">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 2 21 6 17 10"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 22 3 18 7 14"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+          <span class="mini-label">تكرار المقطع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- منطقة التحكم السفلية الثابتة في أسفل الشاشة -->
+    <div class="player-bottom-dock">
+      <!-- لوحة المؤقتات الستة التي تظهر فوق شريط التمرير -->
+      <div class="timers-drawer" id="timersDrawer">
+        <div class="timers-top-grid">
+          <div class="timer-stat-box">
+            <div class="timer-stat-label">التقدم الحالي</div>
+            <div class="timer-stat-val" id="boxCurrentTime">00:00:00</div>
+          </div>
+          <div class="timer-stat-box">
+            <div class="timer-stat-label">مدة المقطع الكاملة</div>
+            <div class="timer-stat-val" id="boxTotalTime">00:00:00</div>
+          </div>
+        </div>
+        <div class="timers-bottom-grid">
+          <div class="timer-unit-box">
+            <span class="timer-unit-label">ثانية</span>
+            <input type="number" id="jumpSecInput" class="timer-unit-input" min="0" max="59" value="0">
+          </div>
+          <div class="timer-unit-box">
+            <span class="timer-unit-label">دقيقة</span>
+            <input type="number" id="jumpMinInput" class="timer-unit-input" min="0" max="59" value="0">
+          </div>
+          <div class="timer-unit-box">
+            <span class="timer-unit-label">ساعة</span>
+            <input type="number" id="jumpHourInput" class="timer-unit-input" min="0" max="99" value="0">
+          </div>
+          <button type="button" class="timer-go-btn" id="jumpGoBtn">انتقال</button>
+        </div>
+      </div>
+
+      <!-- شريط التمرير الفائق السلاسة -->
+      <div class="scrubber-section">
+        <div class="scrubber-track-outer" id="scrubberBar" role="slider" aria-label="شريط التمرير" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
+          <div class="scrubber-unfilled-wave"></div>
+          <div class="scrubber-fill" id="scrubberFill"></div>
+          <div class="scrubber-thumb" id="scrubberThumb"></div>
+        </div>
+        <div class="scrubber-label">شريط التمرير</div>
+      </div>
+
+      <!-- أزرار التحكم الخمسة في أسفل الشاشة -->
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <button type="button" class="orb-btn" id="backBtn" title="رجوع للخلف">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <text id="backSvgNum" x="12" y="15" text-anchor="middle" font-size="6.8" font-weight="bold" fill="currentColor" stroke="none">20</text>
+            </svg>
+          </button>
+          <span class="ctrl-sub-text" id="backSubLabel">- 20 ث</span>
+        </div>
+
+        <div class="ctrl-item">
+          <button type="button" class="orb-btn orb-nav-violet" id="prevBtn" title="المقطع السابق">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7 5 17 12 7 19 7 5"/>
+              <rect x="18" y="5" width="2.3" height="14" rx="1"/>
+            </svg>
+          </button>
+          <span class="ctrl-sub-text">السابق</span>
+        </div>
+
+        <div class="ctrl-item">
+          <button type="button" class="orb-btn-main" id="playBtn" title="تشغيل / إيقاف مؤقت">
+            <svg id="playSvgIcon" width="25" height="25" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7 4 20 12 7 20 7 4"/>
+            </svg>
+          </button>
+          <span class="ctrl-sub-text" id="playSubLabel">تشغيل</span>
+        </div>
+
+        <div class="ctrl-item">
+          <button type="button" class="orb-btn orb-nav-violet" id="nextBtn" title="المقطع التالي">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3.7" y="5" width="2.3" height="14" rx="1"/>
+              <polygon points="17 5 7 12 17 19 17 5"/>
+            </svg>
+          </button>
+          <span class="ctrl-sub-text">التالي</span>
+        </div>
+
+        <div class="ctrl-item">
+          <button type="button" class="orb-btn" id="forwardBtn" title="تقديم للأمام">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <text id="fwdSvgNum" x="12" y="15" text-anchor="middle" font-size="6.8" font-weight="bold" fill="currentColor" stroke="none">20</text>
+            </svg>
+          </button>
+          <span class="ctrl-sub-text" id="fwdSubLabel">+ 20 ث</span>
+        </div>
+      </div>
+
+      <!-- الشريط السفلي بأيقونات SVG معدنية موحدة بدون إيموجي -->
+      <div class="bottom-bar">
+        <button type="button" class="icon-ghost" id="muteBtn" title="كتم / تشغيل الصوت" aria-label="كتم أو تشغيل الصوت">
+          <svg id="muteSvgIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-ghost" id="openSettingsTopBtn" title="الإعدادات" aria-label="الإعدادات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-ghost" id="bottomTimersBtn" title="ضبط الوقت والمؤقتات" aria-label="ضبط الوقت والمؤقتات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="10" y1="2" x2="14" y2="2"/>
+            <line x1="12" y1="14" x2="15" y2="11"/>
+            <circle cx="12" cy="14" r="8"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-ghost" id="fullscreenBtn" title="ملء الشاشة" aria-label="ملء الشاشة">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== الواجهة الثالثة: تحويل الملف الصوتي إلى فيديو ==================== -->
+<section class="view" id="converterView">
+  <div class="topbar">
+    <button type="button" class="btn-ghost" id="backFromConverterBtn">→ قائمة الموسيقى</button>
+    <div class="muted">تحويل ملف صوتي إلى فيديو HD</div>
+  </div>
+
+  <div class="card converter-card">
+    <div style="margin-bottom:12px">
+      <strong style="font-size:15px;color:var(--gold-bright)">تحويل ملف صوتي إلى فيديو</strong>
+      <div class="muted" style="margin-top:4px">ارفع ملفًا صوتيًا أو اختر مقطعًا من مكتبتك، ثم حوّله إلى فيديو HD</div>
+    </div>
+
+    <div class="drop-zone">
+      <div style="color:var(--gold-bright);margin-bottom:8px">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      </div>
+      <div style="font-weight:bold;margin-bottom:10px">اختر ملفًا صوتيًا لتحويله إلى فيديو</div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+        <label class="btn-primary upload">
+          <span>＋ اختيار ملف صوتي</span>
+          <input id="audioToVideoInput" type="file" accept="audio/*">
+        </label>
+        <button type="button" class="btn-soft" id="pickFromLibraryBtn">اختيار من القائمة</button>
+      </div>
+    </div>
+
+    <div class="audio-pick-box" id="libraryAudioPicker">
+      <select id="libraryAudioSelect" style="width:100%;padding:9px;border-radius:10px;border:1px solid var(--gold-mid);background:#000000;color:#fff">
+        <option value="">— اختر ملفًا صوتيًا —</option>
+      </select>
+    </div>
+
+    <div class="convert-meta" id="audioSourceMeta" style="display:none">
+      <span>الملف: <strong id="sourceAudioName">—</strong></span>
+      <span>المدة: <strong id="sourceAudioDuration">0:00</strong></span>
+    </div>
+
+    <div class="progress-track" id="convertProgressTrack">
+      <div class="progress-fill" id="convertProgressFill"></div>
+    </div>
+
+    <div class="convert-actions" id="convertActions" style="display:none">
+      <button type="button" class="btn-primary" id="startAudioToVideoBtn">تحويل إلى فيديو HD</button>
+      <button type="button" class="btn-soft" id="downloadVideoBtn" style="display:none">حفظ ملف الفيديو</button>
+      <button type="button" class="btn-ghost" id="clearConverterBtn">إلغاء</button>
+    </div>
+
+    <div class="video-preview-wrap" id="videoPreviewWrap">
+      <video id="generatedVideoPreview" controls playsinline preload="metadata"></video>
+    </div>
+
+    <div class="convert-result" id="convertResult">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong id="generatedVideoName" style="color:var(--gold-bright)">—</strong>
+        <span class="badge" id="generatedVideoSize">—</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- ==================== نافذة صورة الواجهة من الاستديو ==================== -->
+<div class="modal-backdrop" id="wallpaperModal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="wallpaperTitle">
+    <div class="modal-head">
+      <h3 class="modal-title" id="wallpaperTitle">
+        <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>صورة واجهة المشغل</span>
+      </h3>
+      <button type="button" class="close-modal" id="closeWallpaperBtn">×</button>
+    </div>
+
+    <div class="wallpaper-actions-grid">
+      <div class="wallpaper-preview-box" id="wallpaperPreviewBox">
+        <img id="wallpaperModalPreviewImg" alt="">
+      </div>
+
+      <label class="btn-primary upload" style="justify-content:center;padding:11px 16px">
+        <span>استيراد صورة من الاستديو</span>
+        <input id="wallpaperFileInput" type="file" accept="image/*,*/*">
+      </label>
+
+      <button type="button" class="btn-danger-soft" id="removeWallpaperBtn" style="display:none;justify-content:center;padding:9px 14px">
+        إزالة الصورة والعودة للموجة الصوتية
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== نافذة الإعدادات الموحدة ==================== -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h3 class="modal-title" id="settingsTitle">
+        <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>إعدادات التشغيل والصوت</span>
+      </h3>
+      <button type="button" class="close-modal" id="closeSettingsBtn">×</button>
+    </div>
+
+    <div class="settings-list">
+      <!-- خيار حذف المقطع الصوتي في أعلى قائمة الإعدادات (يعمل فوراً حتى أثناء التشغيل) -->
+      <div class="setting-item">
+        <div class="setting-head">
+          <label>
+            <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <span>حذف المقطع الصوتي</span>
+          </label>
+          <span class="muted" id="settingsTargetTrackName" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">لا يوجد مقطع محدد</span>
+        </div>
+        <button type="button" class="btn-danger-soft" id="deleteCurrentTrackSettingsBtn" style="width:100%;justify-content:center;padding:9px 14px">
+          حذف المقطع الصوتي ونقله إلى السلة
+        </button>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-head">
+          <label>طبقات الصوت</label>
+          <button type="button" class="mini-reset" id="resetVocalsBtn">إعادة ضبط</button>
+        </div>
+        <div class="seg-group">
+          <button type="button" class="seg-btn" data-pitch="2">رفع أوضح +2</button>
+          <button type="button" class="seg-btn" data-pitch="1">رفع خفيف +1</button>
+          <button type="button" class="seg-btn" data-pitch="-1">خفض خفيف -1</button>
+          <button type="button" class="seg-btn" data-pitch="-2">خفض أوضح -2</button>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-head">
+          <label for="speed">سرعة التشغيل</label>
+          <div>
+            <span class="muted" id="speedValue">1.00×</span>
+            <button type="button" class="mini-reset" id="resetSpeedBtn">1.00×</button>
+          </div>
+        </div>
+        <input class="settings-range" id="speed" type="range" min="0.75" max="1.5" step="0.05" value="1">
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-head">
+          <label for="skipStepInput">مدة التقديم والرجوع (بالثواني)</label>
+          <span class="muted" id="skipStepLabel">20 ثانية</span>
+        </div>
+        <div class="sleep-row">
+          <input id="skipStepInput" type="number" inputmode="numeric" min="1" max="86400" step="1" value="20" placeholder="اكتب الثواني مثلاً: 20 أو 300">
+          <button type="button" class="btn-soft" id="skipStepApplyBtn">تطبيق</button>
+          <button type="button" class="mini-reset" id="resetSkipStepBtn">20 ث</button>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-head">
+          <label for="sleepMinutes">مؤقت النوم (بالدقائق)</label>
+          <span class="muted" id="sleepStatus">غير مفعّل</span>
+        </div>
+        <div class="sleep-presets">
+          <button type="button" class="sleep-preset-btn" data-sleep-preset="15">15 د</button>
+          <button type="button" class="sleep-preset-btn" data-sleep-preset="30">30 د</button>
+          <button type="button" class="sleep-preset-btn" data-sleep-preset="45">45 د</button>
+          <button type="button" class="sleep-preset-btn" data-sleep-preset="60">60 د</button>
+        </div>
+        <div class="sleep-row">
+          <input id="sleepMinutes" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="اكتب الدقائق مثلاً: 15">
+          <button type="button" class="btn-soft" id="sleepApplyBtn">تفعيل</button>
+          <button type="button" class="btn-danger-soft" id="sleepCancelBtn" style="display:none">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== نافذة سلة المهملات ==================== -->
+<div class="modal-backdrop" id="trashModal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+    <div class="modal-head">
+      <h3 class="modal-title" id="trashTitle">
+        <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        <span>سلة المهملات</span>
+      </h3>
+      <button type="button" class="close-modal" id="closeTrashBtn">×</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+      <span class="muted" id="trashSummary">لا توجد ملفات في السلة</span>
+      <button type="button" class="btn-purge" id="emptyTrashBtn" style="display:none">إفراغ السلة</button>
+    </div>
+    <div class="trash-list" id="trashList"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+"use strict";
+const DB_NAME="NaghamPermanentDB";
+const DB_VER=1;
+const STORE_META="meta";
+const STORE_FILES="files";
+const STORE_TRASH="trash";
+const STORE_SETTINGS="prefs";
+
+let db=null;
+let tracks=[];
+let trash=[];
+let currentId=null;
+let lastListenedId=null;
+let currentUrl=null;
+let stageWallpaperUrl=null;
+let sleepInterval=null,sleepEndAt=0,toastTimer=null,loadToken=0;
+let prefs={skipSeconds:20,pitchShift:0,speed:1};
+let searchQuery="";
+let mediaArtworkUrl=null;
+let isImporting=false;
+let pendingMetaWritePromise=Promise.resolve();
+
+const audio=document.querySelector("#audio"),$=id=>document.querySelector("#"+id);
+
+/* ==================== محرك طبقة صوت خفيف ==================== */
+const PITCH_PRESETS = [-2, -1, 1, 2];
+function normalizePitchPreset(value){
+  const n=Number(value)||0;
+  if(Math.abs(n)<0.01)return 0;
+  return PITCH_PRESETS.reduce((best,v)=>Math.abs(v-n)<Math.abs(best-n)?v:best,PITCH_PRESETS[0]);
+}
+
+/* ==================== إدارة الواجهات وزر الرجوع في الهاتف ==================== */
+let currentViewName="library";
+let isHandlingPopState=false;
+
+function hasOpenModal(){
+  return $("settingsModal").classList.contains("open")
+    ||$("trashModal").classList.contains("open")
+    ||$("wallpaperModal").classList.contains("open");
+}
+function closeAllModals(){
+  $("settingsModal").classList.remove("open");
+  $("trashModal").classList.remove("open");
+  $("wallpaperModal").classList.remove("open");
+}
+
+function pushAppHistoryState(stateObj){
+  try{
+    if(window.history&&window.history.pushState){
+      window.history.pushState(stateObj,"");
+    }
+  }catch{}
+}
+
+function applyView(name,skipHistory=false){
+  closeAllModals();
+  const prevView=currentViewName;
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name+"View").classList.add("active");
+  currentViewName=name;
+  syncWaveLoopState();
+
+  if(!skipHistory&&!isHandlingPopState){
+    if(name!=="library"&&prevView==="library"){
+      pushAppHistoryState({naghamView:name});
+    }else if(name!=="library"&&prevView!==name){
+      try{window.history.replaceState({naghamView:name},"");}catch{}
+    }
+  }
+}
+
+window.addEventListener("popstate",()=>{
+  isHandlingPopState=true;
+  if(hasOpenModal()){
+    closeAllModals();
+    if(currentViewName!=="library"){
+      pushAppHistoryState({naghamView:currentViewName});
+    }
+  }else if(currentViewName!=="library"){
+    flushProgressNow();
+    renderPlaylist();
+    applyView("library",true);
+  }
+  isHandlingPopState=false;
+});
+
+function showToast(msg){
+  const el=$("toast");
+  el.textContent=msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2400);
+}
+
+function normalizeArabicDigits(str){
+  return String(str||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+}
+
+function fmt(sec){
+  if(!isFinite(sec)||sec<0)return "00:00";
+  sec=Math.floor(sec);
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return h>0?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function fmtHMS(sec){
+  if(!isFinite(sec)||sec<0)return "00:00:00";
+  sec=Math.floor(sec);
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function fmtBytes(bytes){
+  if(!bytes||bytes<=0)return "";
+  const units=["B","KB","MB","GB","TB"];
+  let idx=0,val=bytes;
+  while(val>=1024&&idx<units.length-1){val/=1024;idx++;}
+  return val.toFixed(idx>=2?2:0)+" "+units[idx];
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ==================== إشعارات النظام وشاشة القفل وسماعات البلوتوث ==================== */
+function getLocalArtworkDataUrl(){
+  if(mediaArtworkUrl)return mediaArtworkUrl;
+  try{
+    const c=document.createElement("canvas");
+    c.width=256;c.height=256;
+    const ctx=c.getContext("2d");
+    const g=ctx.createRadialGradient(128,128,16,128,128,128);
+    g.addColorStop(0,"#1e293b");
+    g.addColorStop(0.6,"#0b0e15");
+    g.addColorStop(1,"#000000");
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,256,256);
+    ctx.strokeStyle="#f3d79e";
+    ctx.lineWidth=8;
+    ctx.beginPath();
+    ctx.roundRect(14,14,228,228,44);
+    ctx.stroke();
+    ctx.fillStyle="#f3d79e";
+    ctx.font="bold 116px Tahoma, sans-serif";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText("♫",128,136);
+    mediaArtworkUrl=c.toDataURL("image/png");
+  }catch{
+    mediaArtworkUrl="";
+  }
+  return mediaArtworkUrl;
+}
+
+function updateMediaSessionMetadata(track,index){
+  if(!("mediaSession" in navigator)||!track)return;
+  try{
+    const artUrl=getLocalArtworkDataUrl();
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:track.name,
+      artist:`نغم الأفضل • المقطع ${index+1} من ${tracks.length}`,
+      album:"مكتبتي الصوتية (HD)",
+      artwork:artUrl?[{src:artUrl,sizes:"256x256",type:"image/png"}]:[]
+    });
+  }catch{}
+}
+
+function syncMediaSessionPosition(){
+  if(!("mediaSession" in navigator)||!navigator.mediaSession.setPositionState)return;
+  try{
+    if(Number.isFinite(audio.duration)&&audio.duration>0){
+      const pos=Math.min(audio.duration,Math.max(0,audio.currentTime||0));
+      navigator.mediaSession.setPositionState({
+        duration:audio.duration,
+        playbackRate:audio.playbackRate||1,
+        position:pos
+      });
+    }
+  }catch{}
+}
+
+function setupMediaSessionHandlers(){
+  if(!("mediaSession" in navigator))return;
+  const safeSetHandler=(action,fn)=>{
+    try{navigator.mediaSession.setActionHandler(action,fn);}catch{}
+  };
+  safeSetHandler("play",()=>{
+    if(!currentId&&tracks.length){
+      const target=(lastListenedId&&tracks.some(x=>x.id===lastListenedId))?lastListenedId:tracks[0].id;
+      playTrackById(target,true);
+      return;
+    }
+    audio.play().catch(()=>{});
+  });
+  safeSetHandler("pause",()=>{audio.pause();});
+  safeSetHandler("stop",()=>{audio.pause();});
+  safeSetHandler("previoustrack",()=>{$("prevBtn").click();});
+  safeSetHandler("nexttrack",()=>{$("nextBtn").click();});
+  safeSetHandler("seekbackward",details=>{
+    if(!isFinite(audio.duration))return;
+    const offset=(details&&details.seekOffset)||prefs.skipSeconds||20;
+    audio.currentTime=Math.max(0,audio.currentTime-offset);
+    updatePlayerUI();
+    flushProgressNow();
+    syncMediaSessionPosition();
+  });
+  safeSetHandler("seekforward",details=>{
+    if(!isFinite(audio.duration))return;
+    const offset=(details&&details.seekOffset)||prefs.skipSeconds||20;
+    audio.currentTime=Math.min(audio.duration,audio.currentTime+offset);
+    updatePlayerUI();
+    flushProgressNow();
+    syncMediaSessionPosition();
+  });
+  safeSetHandler("seekto",details=>{
+    if(!isFinite(audio.duration)||!details||typeof details.seekTime!=="number")return;
+    audio.currentTime=Math.min(audio.duration,Math.max(0,details.seekTime));
+    updatePlayerUI();
+    flushProgressNow();
+    syncMediaSessionPosition();
+  });
+}
+
+/* ==================== الموجة الصوتية الخفيفة بألوان البلاتين وذهب الشمبانيا ==================== */
+let wavePhase=0,waveRafId=null,lastWaveTs=0;
+
+function renderWaveFrame(energy=0){
+  const c=$("waveCanvas");
+  if(!c)return;
+  const ctx=c.getContext("2d");
+  const w=c.width,h=c.height,midY=h*0.5;
+  ctx.clearRect(0,0,w,h);
+  const grad=ctx.createLinearGradient(0,0,w,0);
+  grad.addColorStop(0,"rgba(148,163,184,0.14)");
+  grad.addColorStop(0.24,"#cbd5e1");
+  grad.addColorStop(0.5,"#f3d79e");
+  grad.addColorStop(0.76,"#d97706");
+  grad.addColorStop(1,"rgba(254,243,199,0.14)");
+
+  const dynamicBoost=1+energy*0.35;
+  for(let i=0;i<7;i++){
+    const ratio=(i-3)/3;
+    ctx.beginPath();
+    ctx.lineWidth=i===3?2.1:1.05;
+    ctx.strokeStyle=grad;
+    ctx.globalAlpha=i===3?0.95:0.26+(1-Math.abs(ratio))*0.3;
+    for(let x=0;x<=w;x+=8){
+      const nx=x/w;
+      const env=Math.pow(Math.sin(nx*Math.PI),0.8);
+      const amp=(9+Math.abs(ratio)*5)*env*dynamicBoost;
+      const y=midY
+        +Math.sin(nx*11+ratio*0.75+wavePhase)*amp
+        +Math.cos(nx*18+i*0.4-wavePhase*0.8)*(amp*0.28);
+      if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+
+function stepWaveAnimation(ts){
+  if(document.hidden||currentViewName!=="player"||audio.paused){
+    waveRafId=null;
+    return;
+  }
+  if(ts-lastWaveTs>=40){
+    const dt=Math.min(0.06,(ts-lastWaveTs)/1000||0.04);
+    lastWaveTs=ts;
+    const energy=0.22+0.12*Math.sin(ts*0.0045);
+    wavePhase+=dt*(1.8+energy*2.0);
+    renderWaveFrame(energy);
+  }
+  waveRafId=requestAnimationFrame(stepWaveAnimation);
+}
+
+function syncWaveLoopState(){
+  const shell=document.querySelector(".player-shell");
+  const isPlaying=!audio.paused&&!!audio.src;
+  if(shell)shell.classList.toggle("is-playing",isPlaying);
+  if(isPlaying&&!document.hidden&&currentViewName==="player"){
+    if(!waveRafId){
+      lastWaveTs=performance.now();
+      waveRafId=requestAnimationFrame(stepWaveAnimation);
+    }
+  }else{
+    if(waveRafId){
+      cancelAnimationFrame(waveRafId);
+      waveRafId=null;
+    }
+    renderWaveFrame(0);
+  }
+}
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    flushProgressNow();
+  }else{
+    checkSleepTimerNow();
+    syncMediaSessionPosition();
+  }
+  syncWaveLoopState();
+});
+
+/* ==================== قاعدة البيانات IndexedDB ==================== */
+function initDB(){
+  return new Promise(async(res,rej)=>{
+    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch{}
+    const req=indexedDB.open(DB_NAME,DB_VER);
+    req.onupgradeneeded=()=>{
+      const d=req.result;
+      if(!d.objectStoreNames.contains(STORE_META))d.createObjectStore(STORE_META,{keyPath:"id"});
+      if(!d.objectStoreNames.contains(STORE_FILES))d.createObjectStore(STORE_FILES,{keyPath:"id"});
+      if(!d.objectStoreNames.contains(STORE_TRASH))d.createObjectStore(STORE_TRASH,{keyPath:"id"});
+      if(!d.objectStoreNames.contains(STORE_SETTINGS))d.createObjectStore(STORE_SETTINGS,{keyPath:"key"});
+    };
+    req.onsuccess=()=>{db=req.result;res();};
+    req.onerror=()=>rej(req.error);
+  });
+}
+
+const getAllFrom=store=>new Promise(r=>{
+  if(!db)return r([]);
+  try{
+    const req=db.transaction(store,"readonly").objectStore(store).getAll();
+    req.onsuccess=()=>r(req.result||[]);
+    req.onerror=()=>r([]);
+  }catch{r([]);}
+});
+const getOneFrom=(store,id)=>new Promise(r=>{
+  if(!db)return r(null);
+  try{
+    const req=db.transaction(store,"readonly").objectStore(store).get(id);
+    req.onsuccess=()=>r(req.result||null);
+    req.onerror=()=>r(null);
+  }catch{r(null);}
+});
+const putTo=(store,item)=>new Promise(r=>{
+  if(!db)return r(false);
+  try{
+    const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).put(item);
+    tx.oncomplete=()=>r(true);
+    tx.onerror=()=>r(false);
+    tx.onabort=()=>r(false);
+  }catch{r(false);}
+});
+const delFrom=(store,id)=>new Promise(r=>{
+  if(!db)return r(false);
+  try{
+    const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).delete(id);
+    tx.oncomplete=()=>r(true);
+    tx.onerror=()=>r(false);
+    tx.onabort=()=>r(false);
+  }catch{r(false);}
+});
+const clearStore=store=>new Promise(r=>{
+  if(!db)return r(false);
+  try{
+    const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).clear();
+    tx.oncomplete=()=>r(true);
+    tx.onerror=()=>r(false);
+    tx.onabort=()=>r(false);
+  }catch{r(false);}
+});
+
+function setSetting(key,value){
+  if(!db)return Promise.resolve(false);
+  return putTo(STORE_SETTINGS,{key,value});
+}
+function getSetting(key){
+  if(!db)return Promise.resolve(null);
+  return new Promise(r=>{
+    try{
+      const req=db.transaction(STORE_SETTINGS,"readonly").objectStore(STORE_SETTINGS).get(key);
+      req.onsuccess=()=>r(req.result?req.result.value:null);
+      req.onerror=()=>r(null);
+    }catch{r(null);}
+  });
+}
+function savePrefs(){setSetting("prefs",prefs);}
+
+/* ==================== حفظ وضغط صورة واجهة المشغل لخفة تامة على الذاكرة ==================== */
+function applyStageWallpaperBlob(blob){
+  if(stageWallpaperUrl){
+    try{URL.revokeObjectURL(stageWallpaperUrl);}catch{}
+    stageWallpaperUrl=null;
+  }
+  if(blob){
+    stageWallpaperUrl=URL.createObjectURL(blob);
+    $("stageWallpaperImg").src=stageWallpaperUrl;
+    $("stageWallpaperWrap").classList.add("show");
+    $("albumOrbBtn").classList.add("has-custom-wallpaper");
+    $("wallpaperModalPreviewImg").src=stageWallpaperUrl;
+    $("wallpaperPreviewBox").classList.add("show");
+    $("removeWallpaperBtn").style.display="inline-flex";
+  }else{
+    $("stageWallpaperImg").removeAttribute("src");
+    $("stageWallpaperWrap").classList.remove("show");
+    $("albumOrbBtn").classList.remove("has-custom-wallpaper");
+    $("wallpaperModalPreviewImg").removeAttribute("src");
+    $("wallpaperPreviewBox").classList.remove("show");
+    $("removeWallpaperBtn").style.display="none";
+  }
+  syncWaveLoopState();
+}
+
+function normalizeImageFileAsBlob(file){
+  return new Promise(res=>{
+    if(!file)return res(null);
+    const tmpUrl=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const maxDim=1080;
+        let w=img.naturalWidth||img.width||1080;
+        let h=img.naturalHeight||img.height||1080;
+        if(w>maxDim||h>maxDim){
+          const scale=maxDim/Math.max(w,h);
+          w=Math.round(w*scale);
+          h=Math.round(h*scale);
+        }
+        const c=document.createElement("canvas");
+        c.width=w;
+        c.height=h;
+        const ctx=c.getContext("2d");
+        ctx.drawImage(img,0,0,w,h);
+        c.toBlob(b=>{
+          URL.revokeObjectURL(tmpUrl);
+          res(b||file);
+        },"image/jpeg",0.88);
+      }catch{
+        URL.revokeObjectURL(tmpUrl);
+        res(file);
+      }
+    };
+    img.onerror=()=>{
+      URL.revokeObjectURL(tmpUrl);
+      res(file);
+    };
+    img.src=tmpUrl;
+  });
+}
+
+function openWallpaperModal(){
+  $("settingsModal").classList.remove("open");
+  $("trashModal").classList.remove("open");
+  $("wallpaperModal").classList.add("open");
+  pushAppHistoryState({naghamModal:"wallpaper"});
+}
+
+$("closeWallpaperBtn").addEventListener("click",e=>{
+  e.stopPropagation();
+  closeModalWithHistory();
+});
+$("wallpaperModal").addEventListener("click",e=>{
+  if(e.target===$("wallpaperModal"))closeModalWithHistory();
+});
+
+$("wallpaperFileInput").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!f)return;
+  showToast("جاري تحسين الصورة وحفظها للواجهة...");
+  const readyBlob=await normalizeImageFileAsBlob(f);
+  if(!readyBlob){
+    showToast("تعذّر قراءة الصورة المختارة");
+    return;
+  }
+  const ok=await setSetting("stageWallpaperBlob",readyBlob);
+  if(!ok){
+    showToast("تعذّر حفظ الصورة في ذاكرة المتصفح");
+    return;
+  }
+  applyStageWallpaperBlob(readyBlob);
+  closeModalWithHistory();
+  showToast("تم تثبيت الصورة على واجهة المشغل بنجاح");
+});
+
+$("removeWallpaperBtn").addEventListener("click",async()=>{
+  await setSetting("stageWallpaperBlob",null);
+  applyStageWallpaperBlob(null);
+  closeModalWithHistory();
+  showToast("تمت إزالة الصورة والعودة للموجة الصوتية");
+});
+
+/* ==================== حفظ موضع كل مقطع بدقة عالية ==================== */
+let lastSavedTrackId=null;
+let lastSavedProgress=-1;
+
+function saveTrackMetaOnly(t){
+  if(!t||!db)return Promise.resolve(false);
+  const payload={
+    id:t.id,
+    name:t.name,
+    size:t.size||0,
+    duration:Number.isFinite(t.duration)&&t.duration>0?t.duration:0,
+    progress:Number.isFinite(t.progress)&&t.progress>=0?Number(t.progress.toFixed(2)):0,
+    addedAt:t.addedAt||Date.now(),
+    updatedAt:Date.now()
+  };
+  pendingMetaWritePromise=pendingMetaWritePromise
+    .catch(()=>{})
+    .then(()=>putTo(STORE_META,payload));
+  return pendingMetaWritePromise;
+}
+
+function flushProgressNow(force=false){
+  if(!currentId)return;
+  const t=tracks.find(x=>x.id===currentId);
+  if(!t)return;
+  if(Number.isFinite(audio.currentTime)&&audio.currentTime>=0){
+    const exactSec=Number(audio.currentTime.toFixed(2));
+    t.progress=exactSec;
+    if(Number.isFinite(audio.duration)&&audio.duration>0)t.duration=audio.duration;
+    if(force||lastSavedTrackId!==t.id||Math.abs(exactSec-lastSavedProgress)>=0.4){
+      lastSavedTrackId=t.id;
+      lastSavedProgress=exactSec;
+      saveTrackMetaOnly(t);
+      setSetting("lastListenedId",t.id);
+    }
+    updateLastResumeBanner();
+  }
+}
+
+window.addEventListener("pagehide",()=>{
+  flushProgressNow(true);
+  if(currentUrl){try{URL.revokeObjectURL(currentUrl);}catch{}currentUrl=null;}
+});
+window.addEventListener("beforeunload",()=>{
+  flushProgressNow(true);
+});
+
+function updateLastResumeBanner(){
+  const banner=$("lastResumeBanner");
+  const t=tracks.find(x=>x.id===lastListenedId)||tracks.find(x=>x.id===currentId);
+  if(!t){banner.classList.remove("show");return;}
+  const posText=t.progress>0.5?` — توقفت عند ${fmtHMS(t.progress)}`:" — من البداية";
+  $("lastResumeTitle").textContent=t.name+posText;
+  banner.classList.add("show");
+}
+
+/* ==================== كشف وإزالة الملفات الصوتية المكررة تلقائياً وفورياً إلى سلة المهملات ==================== */
+function normalizeTrackNameKey(rawName){
+  return normalizeArabicDigits(String(rawName||""))
+    .trim()
+    .toLowerCase()
+    .replace(/\(\s*\d+\s*\)$/,"")
+    .replace(/\[\s*\d+\s*\]$/,"")
+    .replace(/[\s_-]+copy(\s*\d*)?$/i,"")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function isDuplicateTrackMatch(existing,candName,candSize){
+  const exName=normalizeArabicDigits(String(existing.name||"")).trim().toLowerCase();
+  const inName=normalizeArabicDigits(String(candName||"")).trim().toLowerCase();
+  if(exName&&inName&&exName===inName)return true;
+
+  const exNorm=normalizeTrackNameKey(existing.name);
+  const inNorm=normalizeTrackNameKey(candName);
+  if(exNorm&&inNorm&&exNorm===inNorm&&(candSize<=0||existing.size<=0||existing.size===candSize))return true;
+
+  if(candSize>0&&existing.size>0&&existing.size===candSize&&exNorm===inNorm)return true;
+  return false;
+}
+
+async function autoPurgeDuplicatesToTrash(silent=false){
+  const allMeta=await getAllFrom(STORE_META);
+  if(allMeta.length<2)return 0;
+
+  const sorted=[...allMeta].sort((a,b)=>(a.addedAt||0)-(b.addedAt||0));
+  const kept=[];
+  const duplicates=[];
+
+  for(const item of sorted){
+    const dupOf=kept.find(k=>isDuplicateTrackMatch(k,item.name,item.size||0));
+    if(dupOf){
+      duplicates.push(item);
+    }else{
+      kept.push(item);
+    }
+  }
+
+  if(!duplicates.length)return 0;
+
+  for(const dup of duplicates){
+    if(currentId===dup.id){
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      if(currentUrl){try{URL.revokeObjectURL(currentUrl);}catch{}currentUrl=null;}
+      currentId=null;
+    }
+    if(lastListenedId===dup.id){
+      lastListenedId=kept[0]?kept[0].id:null;
+      await setSetting("lastListenedId",lastListenedId||"");
+    }
+    await delFrom(STORE_META,dup.id);
+    await putTo(STORE_TRASH,{
+      ...dup,
+      deletedAt:Date.now(),
+      reason:"ملف مكرر (أُزيل تلقائياً)"
+    });
+  }
+
+  if(!silent){
+    showToast(`تمت إزالة ${duplicates.length} ملف مكرر إلى سلة المهملات`);
+  }
+  return duplicates.length;
+}
+
+async function refreshData(){
+  tracks=await getAllFrom(STORE_META);
+  trash=await getAllFrom(STORE_TRASH);
+  tracks.sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));
+  trash.sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));
+  renderPlaylist();
+  renderTrash();
+  updateLastResumeBanner();
+  syncSettingsDeleteButton();
+}
+
+function renderPlaylist(){
+  const q=searchQuery.trim().toLowerCase();
+  const filtered=q?tracks.filter(t=>t.name.toLowerCase().includes(q)):tracks;
+  $("count").textContent=q?`${filtered.length} من ${tracks.length} ملفات`:`${tracks.length} ملفات`;
+  if($("playerLibCount"))$("playerLibCount").textContent=tracks.length;
+  $("openPlayerTopBtn").style.display=tracks.length?"inline-flex":"none";
+  const box=$("playlist");
+  if(!tracks.length){
+    box.innerHTML=`<div class="empty"><div class="empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div><strong style="color:#fffbeb">مكتبتك فارغة</strong><div class="muted" style="margin-top:6px">اضغط على «＋ استيراد» لحفظ ملفاتك الصوتية داخل المكتبة</div></div>`;
+    return;
+  }
+  if(!filtered.length){
+    box.innerHTML=`<div class="empty"><div class="empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></div><strong style="color:#fffbeb">لا توجد نتائج مطابقة</strong></div>`;
+    return;
+  }
+  box.innerHTML=filtered.map(t=>{
+    const isCur=t.id===currentId;
+    const status=t.progress>0.5?`متابعة ${fmtHMS(t.progress)}`:"جديد";
+    const sizeStr=t.size?fmtBytes(t.size):"";
+    return `<div class="song ${isCur?"current":""}" data-id="${t.id}">
+      <div class="song-index">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      </div>
+      <div class="song-info">
+        <div class="song-name">${esc(t.name)}</div>
+        <div class="song-meta">
+          <span class="badge">${status}</span>
+          ${t.duration?`<span>${fmtHMS(t.duration)}</span>`:""}
+          ${sizeStr?`<span>• ${sizeStr}</span>`:""}
+        </div>
+      </div>
+      <button type="button" class="delete" data-del="${t.id}" title="نقل إلى السلة" aria-label="حذف المقطع">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      </button>
+    </div>`;
+  }).join("");
+}
+
+function renderTrash(){
+  $("trashCount").textContent=trash.length;
+  $("trashSummary").textContent=trash.length?`يوجد ${trash.length} ملف في السلة`:"لا توجد ملفات في السلة";
+  $("emptyTrashBtn").style.display=trash.length?"inline-flex":"none";
+  const list=$("trashList");
+  if(!trash.length){
+    list.innerHTML=`<div class="muted" style="text-align:center;padding:20px">سلة المهملات فارغة</div>`;
+    return;
+  }
+  list.innerHTML=trash.map(item=>`<div class="trash-item">
+    <div class="trash-info">
+      <div class="trash-name">${esc(item.name)}</div>
+      <div class="muted" style="font-size:11px">${item.reason||"محذوف"} ${item.progress>0.5?`• موضع محفوظ: ${fmtHMS(item.progress)}`:""}</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="btn-restore" data-restore="${item.id}">استعادة</button>
+      <button type="button" class="btn-purge" data-purge="${item.id}">حذف</button>
+    </div>
+  </div>`).join("");
+}
+
+/* ==================== حذف فوري مضمون حتى لو كان المقطع يعمل حالياً ==================== */
+async function moveTrackToTrashById(id,reason="محذوف من القائمة"){
+  const idx=tracks.findIndex(x=>x.id===id);
+  const t=idx>=0?tracks[idx]:null;
+  if(!t)return false;
+
+  const isDeletingActive=(currentId===id);
+  const wasPlaying=isDeletingActive&&!audio.paused;
+
+  if(isDeletingActive){
+    loadToken++;
+    if(Number.isFinite(audio.currentTime)&&audio.currentTime>=0){
+      t.progress=Number(audio.currentTime.toFixed(2));
+    }
+    try{audio.pause();}catch{}
+    audio.onloadedmetadata=null;
+    audio.onloadeddata=null;
+    audio.oncanplay=null;
+    try{
+      audio.removeAttribute("src");
+      audio.load();
+    }catch{}
+    if(currentUrl){
+      try{URL.revokeObjectURL(currentUrl);}catch{}
+      currentUrl=null;
+    }
+    currentId=null;
+    lastSavedTrackId=null;
+    lastSavedProgress=-1;
+  }
+
+  await delFrom(STORE_META,id);
+  await putTo(STORE_TRASH,{...t,deletedAt:Date.now(),reason});
+
+  if(lastListenedId===id){
+    lastListenedId=null;
+    await setSetting("lastListenedId","");
+  }
+
+  await refreshData();
+
+  if(isDeletingActive){
+    if(tracks.length>0){
+      const nextIdx=Math.min(Math.max(0,idx),tracks.length-1);
+      await playTrackById(tracks[nextIdx].id,wasPlaying);
+    }else{
+      $("trackTitle").textContent="لا يوجد ملف محدد";
+      $("trackTime").textContent="جاهز للتشغيل";
+      $("miniBar").classList.remove("show");
+      updatePlayerUI();
+      syncWaveLoopState();
+      if("mediaSession" in navigator)navigator.mediaSession.playbackState="none";
+    }
+  }
+
+  return true;
+}
+
+/* ==================== استيراد متتابع هادئ مع إزالة المكرر فوراً إلى السلة ==================== */
+const yieldToMainThread=()=>new Promise(r=>setTimeout(r,16));
+
+async function handleAudioFilesImport(inputEl){
+  const files=[...inputEl.files];
+  if(!files.length)return;
+  if(isImporting){
+    showToast("جاري استيراد ملفات أخرى حالياً، انتظر لحظة...");
+    return;
+  }
+  isImporting=true;
+  let added=0,dups=0,failed=0;
+  const baseBatchTs=Date.now();
+  const seenInBatch=[];
+
+  try{
+    for(let i=0;i<files.length;i++){
+      const f=files[i];
+      showToast(`جاري حفظ (${i+1} من ${files.length})...`);
+      await yieldToMainThread();
+
+      const name=f.name.replace(/\.[^/.]+$/,"");
+      const isDupExisting=tracks.some(t=>isDuplicateTrackMatch(t,name,f.size||0));
+      const isDupBatch=seenInBatch.some(t=>isDuplicateTrackMatch(t,name,f.size||0));
+      const isDup=isDupExisting||isDupBatch;
+
+      const id=(crypto&&crypto.randomUUID)?crypto.randomUUID():("id_"+Date.now()+"_"+Math.random().toString(36).slice(2));
+      const fileOk=await putTo(STORE_FILES,{id,blob:f});
+      if(!fileOk){
+        failed++;
+        continue;
+      }
+      if(isDup){
+        await putTo(STORE_TRASH,{id,name,size:f.size||0,duration:0,progress:0,deletedAt:Date.now(),reason:"ملف مكرر"});
+        dups++;
+      }else{
+        const metaItem={
+          id,
+          name,
+          size:f.size||0,
+          duration:0,
+          progress:0,
+          addedAt:baseBatchTs+i,
+          updatedAt:baseBatchTs+i
+        };
+        await putTo(STORE_META,metaItem);
+        seenInBatch.push(metaItem);
+        added++;
+      }
+    }
+  }finally{
+    isImporting=false;
+    inputEl.value="";
+  }
+
+  const extraDups=await autoPurgeDuplicatesToTrash(true);
+  dups+=extraDups;
+  await refreshData();
+  if(failed){
+    showToast(`تم حفظ ${added} ملفات وتعذر حفظ ${failed} (تحقق من مساحة الهاتف)`);
+  }else{
+    showToast(dups?`تم حفظ ${added} ونُقل ${dups} مكرر للسلة فوراً`:`تم حفظ ${added} ملفات صوتية بنجاح`);
+  }
+}
+
+$("fileInput").addEventListener("change",e=>handleAudioFilesImport(e.target));
+if($("playerFileInput")){
+  $("playerFileInput").addEventListener("change",e=>handleAudioFilesImport(e.target));
+}
+
+$("cleanDuplicatesBtn").addEventListener("click",async()=>{
+  const removed=await autoPurgeDuplicatesToTrash(true);
+  await refreshData();
+  if(removed>0){
+    showToast(`تم نقل ${removed} ملف مكرر إلى السلة وبقيت نسخة واحدة فقط`);
+  }else{
+    showToast("لا توجد ملفات مكررة في مكتبتك");
+  }
+});
+
+$("searchInput").addEventListener("input",e=>{
+  searchQuery=e.target.value;
+  setSetting("searchQuery",searchQuery);
+  $("clearSearchBtn").classList.toggle("show",searchQuery.length>0);
+  renderPlaylist();
+});
+$("clearSearchBtn").addEventListener("click",()=>{
+  searchQuery="";
+  $("searchInput").value="";
+  $("clearSearchBtn").classList.remove("show");
+  setSetting("searchQuery","");
+  renderPlaylist();
+});
+
+$("playlist").addEventListener("click",async e=>{
+  const delBtn=e.target.closest("button[data-del]");
+  if(delBtn){
+    e.preventDefault();
+    e.stopPropagation();
+    const ok=await moveTrackToTrashById(delBtn.dataset.del,"محذوف من القائمة");
+    if(ok)showToast("تم حذف المقطع ونقله إلى السلة فوراً");
+    return;
+  }
+  const songEl=e.target.closest(".song");
+  if(songEl&&$("playlist").contains(songEl)){
+    await playTrackById(songEl.dataset.id,true);
+  }
+});
+
+$("lastResumeBanner").addEventListener("click",async()=>{
+  const targetId=(lastListenedId&&tracks.some(x=>x.id===lastListenedId))?lastListenedId:(currentId||tracks[0]?.id);
+  if(!targetId){showToast("لا يوجد مقطع محفوظ بعد");return;}
+  await playTrackById(targetId,true);
+});
+
+/* ==================== تطبيق طبقة الصوت وسرعة التشغيل ==================== */
+function applyAudioPitchAndRate(){
+  const desiredSpeed=Math.min(1.5,Math.max(0.75,Number(prefs.speed)||1));
+  const desiredPitch=normalizePitchPreset(prefs.pitchShift);
+  prefs.pitchShift=desiredPitch;
+
+  const pitchRatio=Math.pow(2,desiredPitch/12);
+  const effectiveRate=Math.min(2,Math.max(0.5,desiredSpeed*pitchRatio));
+  const preserve= Math.abs(desiredPitch)<0.001;
+  if("preservesPitch" in audio)audio.preservesPitch=preserve;
+  if("webkitPreservesPitch" in audio)audio.webkitPreservesPitch=preserve;
+  if("mozPreservesPitch" in audio)audio.mozPreservesPitch=preserve;
+  audio.playbackRate=effectiveRate;
+  syncMediaSessionPosition();
+}
+
+async function playTrackById(id,autoPlay=true){
+  const t=tracks.find(x=>x.id===id);
+  if(!t)return;
+
+  if(currentId&&currentId!==t.id){
+    flushProgressNow(true);
+  }
+
+  const latestMeta=await getOneFrom(STORE_META,t.id);
+  if(latestMeta&&Number.isFinite(latestMeta.progress)&&latestMeta.progress>=0){
+    t.progress=latestMeta.progress;
+    if(Number.isFinite(latestMeta.duration)&&latestMeta.duration>0)t.duration=latestMeta.duration;
+  }
+
+  const fileRecord=await getOneFrom(STORE_FILES,t.id);
+  if(!fileRecord||!fileRecord.blob){
+    showToast("تعذر العثور على بيانات هذا الملف في التخزين");
+    return;
+  }
+
+  const token=++loadToken;
+  currentId=t.id;
+  lastListenedId=t.id;
+  lastSavedTrackId=t.id;
+  lastSavedProgress=Number((t.progress||0).toFixed(2));
+  await setSetting("lastListenedId",t.id);
+  updateLastResumeBanner();
+  syncSettingsDeleteButton();
+
+  const idx=tracks.findIndex(x=>x.id===t.id);
+  updateMediaSessionMetadata(t,idx>=0?idx:0);
+
+  if(currentUrl){
+    try{URL.revokeObjectURL(currentUrl);}catch{}
+    currentUrl=null;
+  }
+  currentUrl=URL.createObjectURL(fileRecord.blob);
+
+  const savedPosition=Number.isFinite(t.progress)&&t.progress>0?t.progress:0;
+  let seekDone=false;
+  let seekAttempts=0;
+
+  const restoreExactPosition=()=>{
+    if(token!==loadToken||seekDone)return;
+    if(Number.isFinite(audio.duration)&&audio.duration>0){
+      t.duration=audio.duration;
+      saveTrackMetaOnly(t);
+    }
+    if(savedPosition>0){
+      const safeSec=Number.isFinite(audio.duration)&&audio.duration>0.5
+        ?Math.min(savedPosition,Math.max(0,audio.duration-0.25))
+        :savedPosition;
+      try{
+        audio.currentTime=safeSec;
+        seekAttempts++;
+        if(Math.abs(audio.currentTime-safeSec)<0.6||seekAttempts>=4){
+          seekDone=true;
+        }
+      }catch{}
+    }else{
+      seekDone=true;
+    }
+    updatePlayerUI();
+    syncMediaSessionPosition();
+  };
+
+  audio.onloadedmetadata=restoreExactPosition;
+  audio.onloadeddata=restoreExactPosition;
+  audio.oncanplay=restoreExactPosition;
+
+  audio.src=currentUrl;
+  audio.load();
+
+  const titleEl=$("trackTitle");
+  titleEl.classList.add("switching");
+  titleEl.textContent=t.name;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>titleEl.classList.remove("switching")));
+  $("miniTitle").textContent=t.name;
+  $("miniBar").classList.add("show");
+  applyAudioPitchAndRate();
+
+  if(autoPlay){
+    applyView("player");
+    try{
+      await audio.play();
+      if(savedPosition>0&&!seekDone){
+        restoreExactPosition();
+      }
+    }catch{}
+  }
+
+  renderPlaylist();
+  updatePlayerUI();
+  syncWaveLoopState();
+}
+
+function updatePlayerUI(){
+  const isPlaying=!audio.paused&&!!audio.src;
+  $("playSubLabel").textContent=isPlaying?"إيقاف مؤقت":"تشغيل";
+  const playPath=isPlaying
+    ?'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+    :'<polygon points="7 4 20 12 7 20 7 4"/>';
+  $("playSvgIcon").innerHTML=playPath;
+  if($("miniPlaySvg"))$("miniPlaySvg").innerHTML=playPath;
+
+  const cur=audio.currentTime||0;
+  const dur=audio.duration||0;
+  $("elapsed").textContent=fmt(cur);
+  $("duration").textContent=fmt(dur);
+  $("boxCurrentTime").textContent=fmtHMS(cur);
+  $("boxTotalTime").textContent=fmtHMS(dur);
+
+  if(!scrubbing){
+    const pct=dur>0?Math.min(100,Math.max(0,(cur/dur)*100)):0;
+    $("scrubberFill").style.width=pct+"%";
+    $("scrubberThumb").style.left=pct+"%";
+    $("scrubberBar").setAttribute("aria-valuenow",Math.round(pct*10));
+  }
+
+  const idx=tracks.findIndex(x=>x.id===currentId);
+  $("trackTime").textContent=idx>=0?`المقطع ${idx+1} من ${tracks.length}`:"جاهز للتشغيل";
+}
+
+audio.addEventListener("timeupdate",()=>{
+  checkSleepTimerNow();
+  updatePlayerUI();
+  if(!currentId||!Number.isFinite(audio.currentTime))return;
+  const exactSec=Number(audio.currentTime.toFixed(2));
+  if(lastSavedTrackId!==currentId||Math.abs(exactSec-lastSavedProgress)>=2){
+    const t=tracks.find(x=>x.id===currentId);
+    if(t){
+      t.progress=exactSec;
+      if(Number.isFinite(audio.duration)&&audio.duration>0)t.duration=audio.duration;
+      lastSavedTrackId=currentId;
+      lastSavedProgress=exactSec;
+      saveTrackMetaOnly(t);
+    }
+  }
+});
+
+audio.addEventListener("seeked",()=>{
+  flushProgressNow(true);
+  renderPlaylist();
+  syncMediaSessionPosition();
+});
+
+/* سحب شريط التمرير باللمس والفأرة بسلاسة */
+const scrubberBar=$("scrubberBar");
+let scrubbing=false;
+let pendingScrubRatio=null;
+
+function getClientXFromEvent(e){
+  if(e.touches&&e.touches.length)return e.touches[0].clientX;
+  if(e.changedTouches&&e.changedTouches.length)return e.changedTouches[0].clientX;
+  return typeof e.clientX==="number"?e.clientX:null;
+}
+
+function previewScrubFromEvent(e){
+  const clientX=getClientXFromEvent(e);
+  if(clientX===null)return;
+  const rect=scrubberBar.getBoundingClientRect();
+  if(!rect.width)return;
+  const ratio=Math.min(1,Math.max(0,(clientX-rect.left)/rect.width));
+  pendingScrubRatio=ratio;
+  const pct=ratio*100;
+  $("scrubberFill").style.width=pct+"%";
+  $("scrubberThumb").style.left=pct+"%";
+  $("scrubberBar").setAttribute("aria-valuenow",Math.round(pct*10));
+  if(isFinite(audio.duration)&&audio.duration>0){
+    const previewTime=ratio*audio.duration;
+    $("elapsed").textContent=fmt(previewTime);
+    $("boxCurrentTime").textContent=fmtHMS(previewTime);
+  }
+}
+
+function safeSeekAudioTo(targetSec){
+  if(!isFinite(audio.duration)||audio.duration<=0)return false;
+  const clamped=Math.min(Math.max(0,targetSec),Math.max(0,audio.duration-0.15));
+  try{
+    audio.currentTime=clamped;
+    $("elapsed").textContent=fmt(clamped);
+    $("boxCurrentTime").textContent=fmtHMS(clamped);
+    const pct=(clamped/audio.duration)*100;
+    $("scrubberFill").style.width=pct+"%";
+    $("scrubberThumb").style.left=pct+"%";
+    return true;
+  }catch{
+    return false;
+  }
+}
+
+function commitScrubSeek(){
+  if(pendingScrubRatio!==null){
+    if(isFinite(audio.duration)&&audio.duration>0){
+      if(safeSeekAudioTo(pendingScrubRatio*audio.duration)){
+        flushProgressNow(true);
+        syncMediaSessionPosition();
+      }
+    }else{
+      showToast("شغّل مقطعاً صوتياً أولاً");
+    }
+  }
+  pendingScrubRatio=null;
+}
+
+if(window.PointerEvent){
+  scrubberBar.addEventListener("pointerdown",e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    e.preventDefault();
+    scrubbing=true;
+    scrubberBar.classList.add("is-scrubbing");
+    try{scrubberBar.setPointerCapture(e.pointerId);}catch{}
+    previewScrubFromEvent(e);
+  });
+  scrubberBar.addEventListener("pointermove",e=>{
+    if(scrubbing)previewScrubFromEvent(e);
+  });
+  scrubberBar.addEventListener("pointerup",e=>{
+    if(scrubbing){
+      previewScrubFromEvent(e);
+      scrubbing=false;
+      scrubberBar.classList.remove("is-scrubbing");
+      try{scrubberBar.releasePointerCapture(e.pointerId);}catch{}
+      commitScrubSeek();
+    }
+  });
+  scrubberBar.addEventListener("pointercancel",e=>{
+    if(scrubbing){
+      scrubbing=false;
+      scrubberBar.classList.remove("is-scrubbing");
+      try{scrubberBar.releasePointerCapture(e.pointerId);}catch{}
+      commitScrubSeek();
+    }
+  });
+}else{
+  scrubberBar.addEventListener("touchstart",e=>{
+    e.preventDefault();
+    scrubbing=true;
+    scrubberBar.classList.add("is-scrubbing");
+    previewScrubFromEvent(e);
+  },{passive:false});
+  scrubberBar.addEventListener("touchmove",e=>{
+    if(scrubbing){e.preventDefault();previewScrubFromEvent(e);}
+  },{passive:false});
+  scrubberBar.addEventListener("touchend",e=>{
+    if(scrubbing){
+      previewScrubFromEvent(e);
+      scrubbing=false;
+      scrubberBar.classList.remove("is-scrubbing");
+      commitScrubSeek();
+    }
+  });
+  scrubberBar.addEventListener("mousedown",e=>{
+    e.preventDefault();
+    scrubbing=true;
+    scrubberBar.classList.add("is-scrubbing");
+    previewScrubFromEvent(e);
+  });
+  window.addEventListener("mousemove",e=>{
+    if(scrubbing)previewScrubFromEvent(e);
+  });
+  window.addEventListener("mouseup",e=>{
+    if(scrubbing){
+      previewScrubFromEvent(e);
+      scrubbing=false;
+      scrubberBar.classList.remove("is-scrubbing");
+      commitScrubSeek();
+    }
+  });
+}
+
+/* ==================== السحب الأفقي المرن والسلس على غلاف الموسيقى في المشغل ==================== */
+const heroFrame=$("albumOrbBtn");
+let heroSwipeActive=false;
+let heroSwipeMoved=false;
+let heroStartX=0;
+let heroStartY=0;
+let heroLastDx=0;
+let heroSuppressClickUntil=0;
+
+function resetHeroSwipeVisual(){
+  heroFrame.classList.remove("is-swiping");
+  heroFrame.style.transform="";
+  heroFrame.style.opacity="";
+}
+
+function triggerHeroTrackStep(direction){
+  if(!tracks.length){
+    resetHeroSwipeVisual();
+    return;
+  }
+  const exitOffset=direction>0?34:-34;
+  heroFrame.classList.remove("is-swiping");
+  heroFrame.style.transform=`translateX(${exitOffset}px) scale(0.985)`;
+  heroFrame.style.opacity="0.72";
+  setTimeout(()=>{
+    if(direction>0){
+      $("nextBtn").click();
+    }else{
+      $("prevBtn").click();
+    }
+    heroFrame.style.transform=`translateX(${-exitOffset*0.6}px)`;
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        resetHeroSwipeVisual();
+      });
+    });
+  },90);
+}
+
+heroFrame.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1)return;
+  heroSwipeActive=true;
+  heroSwipeMoved=false;
+  heroStartX=e.touches[0].clientX;
+  heroStartY=e.touches[0].clientY;
+  heroLastDx=0;
+  heroFrame.classList.add("is-swiping");
+},{passive:true});
+
+heroFrame.addEventListener("touchmove",e=>{
+  if(!heroSwipeActive||e.touches.length!==1)return;
+  const dx=e.touches[0].clientX-heroStartX;
+  const dy=e.touches[0].clientY-heroStartY;
+  if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){
+    heroSwipeMoved=true;
+    heroLastDx=dx;
+    const damped=Math.max(-52,Math.min(52,dx*0.38));
+    const fade=1-Math.min(0.24,Math.abs(damped)/220);
+    heroFrame.style.transform=`translateX(${damped}px) scale(${1-Math.abs(damped)*0.0003})`;
+    heroFrame.style.opacity=String(fade);
+  }
+},{passive:true});
+
+heroFrame.addEventListener("touchend",e=>{
+  if(!heroSwipeActive)return;
+  heroSwipeActive=false;
+  const endX=e.changedTouches&&e.changedTouches.length?e.changedTouches[0].clientX:heroStartX+heroLastDx;
+  const endY=e.changedTouches&&e.changedTouches.length?e.changedTouches[0].clientY:heroStartY;
+  const dx=endX-heroStartX;
+  const dy=endY-heroStartY;
+
+  if(heroSwipeMoved||Math.abs(dx)>14){
+    heroSuppressClickUntil=Date.now()+350;
+  }
+
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2){
+    triggerHeroTrackStep(dx>0?1:-1);
+  }else{
+    resetHeroSwipeVisual();
+  }
+},{passive:true});
+
+heroFrame.addEventListener("touchcancel",()=>{
+  heroSwipeActive=false;
+  resetHeroSwipeVisual();
+},{passive:true});
+
+let mouseSwipeDown=false;
+heroFrame.addEventListener("mousedown",e=>{
+  if(e.button!==0)return;
+  mouseSwipeDown=true;
+  heroSwipeMoved=false;
+  heroStartX=e.clientX;
+  heroStartY=e.clientY;
+  heroLastDx=0;
+  heroFrame.classList.add("is-swiping");
+});
+window.addEventListener("mousemove",e=>{
+  if(!mouseSwipeDown)return;
+  const dx=e.clientX-heroStartX;
+  const dy=e.clientY-heroStartY;
+  if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){
+    heroSwipeMoved=true;
+    heroLastDx=dx;
+    const damped=Math.max(-52,Math.min(52,dx*0.38));
+    heroFrame.style.transform=`translateX(${damped}px)`;
+  }
+});
+window.addEventListener("mouseup",e=>{
+  if(!mouseSwipeDown)return;
+  mouseSwipeDown=false;
+  const dx=e.clientX-heroStartX;
+  const dy=e.clientY-heroStartY;
+  if(heroSwipeMoved||Math.abs(dx)>14){
+    heroSuppressClickUntil=Date.now()+350;
+  }
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2){
+    triggerHeroTrackStep(dx>0?1:-1);
+  }else{
+    resetHeroSwipeVisual();
+  }
+});
+
+heroFrame.addEventListener("click",e=>{
+  e.stopPropagation();
+  if(Date.now()<heroSuppressClickUntil)return;
+  openWallpaperModal();
+});
+
+/* أزرار التحكم الخمسة */
+$("playBtn").addEventListener("click",()=>{
+  if(!currentId&&tracks.length){
+    const target=(lastListenedId&&tracks.some(x=>x.id===lastListenedId))?lastListenedId:tracks[0].id;
+    playTrackById(target,true);
+    return;
+  }
+  if(audio.paused){
+    audio.play().catch(()=>{});
+  }else{
+    audio.pause();
+  }
+  updatePlayerUI();
+  renderPlaylist();
+  syncWaveLoopState();
+});
+$("miniPlayBtn").addEventListener("click",e=>{e.stopPropagation();$("playBtn").click();});
+$("miniBar").addEventListener("click",()=>applyView("player"));
+
+$("prevBtn").addEventListener("click",()=>{
+  if(!tracks.length)return;
+  flushProgressNow(true);
+  const idx=tracks.findIndex(x=>x.id===currentId);
+  const prevIdx=idx>0?idx-1:tracks.length-1;
+  playTrackById(tracks[prevIdx].id,true);
+});
+$("nextBtn").addEventListener("click",()=>{
+  if(!tracks.length)return;
+  flushProgressNow(true);
+  const idx=tracks.findIndex(x=>x.id===currentId);
+  const nextIdx=(idx+1)%tracks.length;
+  playTrackById(tracks[nextIdx].id,true);
+});
+
+$("backBtn").addEventListener("click",()=>{
+  if(!isFinite(audio.duration)||audio.duration<=0){showToast("شغّل مقطعاً صوتياً أولاً");return;}
+  const step=Number(prefs.skipSeconds)||20;
+  if(safeSeekAudioTo(audio.currentTime-step)){
+    flushProgressNow(true);
+    syncMediaSessionPosition();
+  }
+});
+$("forwardBtn").addEventListener("click",()=>{
+  if(!isFinite(audio.duration)||audio.duration<=0){showToast("شغّل مقطعاً صوتياً أولاً");return;}
+  const step=Number(prefs.skipSeconds)||20;
+  if(safeSeekAudioTo(audio.currentTime+step)){
+    flushProgressNow(true);
+    syncMediaSessionPosition();
+  }
+});
+
+$("repeatBtn").addEventListener("click",()=>{
+  audio.loop=!audio.loop;
+  $("repeatBtn").classList.toggle("active",audio.loop);
+  showToast(audio.loop?"تم تفعيل تكرار المقطع":"تم إيقاف التكرار");
+});
+
+/* زر المؤقتات ولوحة الوقت الستة فوق شريط التمرير */
+function toggleTimersDrawer(){
+  const drawer=$("timersDrawer");
+  const open=drawer.classList.toggle("open");
+  $("toggleTimersBtn").classList.toggle("active",open);
+}
+$("toggleTimersBtn").addEventListener("click",toggleTimersDrawer);
+$("bottomTimersBtn").addEventListener("click",toggleTimersDrawer);
+
+$("jumpGoBtn").addEventListener("click",()=>{
+  if(!isFinite(audio.duration)||audio.duration<=0){showToast("شغّل مقطعاً صوتياً أولاً");return;}
+  const h=Math.max(0,parseInt(normalizeArabicDigits($("jumpHourInput").value)||"0",10));
+  const m=Math.max(0,parseInt(normalizeArabicDigits($("jumpMinInput").value)||"0",10));
+  const s=Math.max(0,parseInt(normalizeArabicDigits($("jumpSecInput").value)||"0",10));
+  const target=Math.min(audio.duration,h*3600+m*60+s);
+  if(safeSeekAudioTo(target)){
+    flushProgressNow(true);
+    syncMediaSessionPosition();
+    showToast(`تم الانتقال إلى ${fmtHMS(target)}`);
+  }
+});
+
+/* عند انتهاء المقطع بالكامل */
+audio.addEventListener("ended",async()=>{
+  if(!audio.loop){
+    const finishedTrack=tracks.find(x=>x.id===currentId);
+    if(finishedTrack){
+      finishedTrack.progress=0;
+      lastSavedTrackId=finishedTrack.id;
+      lastSavedProgress=0;
+      try{audio.currentTime=0;}catch{}
+      $("scrubberFill").style.width="0%";
+      $("scrubberThumb").style.left="0%";
+      $("elapsed").textContent="00:00";
+      $("boxCurrentTime").textContent="00:00:00";
+      await saveTrackMetaOnly(finishedTrack);
+      renderPlaylist();
+      updateLastResumeBanner();
+    }
+    if(!tracks.length)return;
+    const idx=tracks.findIndex(x=>x.id===currentId);
+    const nextIdx=(idx+1)%tracks.length;
+    await playTrackById(tracks[nextIdx].id,true);
+  }
+});
+audio.addEventListener("play",()=>{
+  updatePlayerUI();
+  renderPlaylist();
+  syncWaveLoopState();
+  if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing";
+  syncMediaSessionPosition();
+});
+audio.addEventListener("pause",()=>{
+  flushProgressNow(true);
+  updatePlayerUI();
+  renderPlaylist();
+  syncWaveLoopState();
+  if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused";
+  syncMediaSessionPosition();
+});
+
+/* ==================== التنقل ونافذة الإعدادات الموحدة ==================== */
+$("backToListBtn").addEventListener("click",()=>{
+  flushProgressNow(true);
+  renderPlaylist();
+  if(window.history&&window.history.state&&window.history.state.naghamView){
+    window.history.back();
+  }else{
+    applyView("library",true);
+  }
+});
+$("openPlayerTopBtn").addEventListener("click",()=>{
+  if(!currentId&&tracks.length){
+    const target=(lastListenedId&&tracks.some(x=>x.id===lastListenedId))?lastListenedId:tracks[0].id;
+    playTrackById(target,false);
+  }
+  applyView("player");
+});
+
+function getTargetTrackForSettingsDelete(){
+  if(currentId){
+    const cur=tracks.find(x=>x.id===currentId);
+    if(cur)return cur;
+  }
+  if(lastListenedId){
+    const last=tracks.find(x=>x.id===lastListenedId);
+    if(last)return last;
+  }
+  return tracks[0]||null;
+}
+
+function syncSettingsDeleteButton(){
+  const nameEl=$("settingsTargetTrackName");
+  const btnEl=$("deleteCurrentTrackSettingsBtn");
+  if(!nameEl||!btnEl)return;
+  const target=getTargetTrackForSettingsDelete();
+  if(target){
+    nameEl.textContent=target.name;
+    btnEl.disabled=false;
+  }else{
+    nameEl.textContent="لا يوجد مقطع محدد";
+    btnEl.disabled=true;
+  }
+}
+
+$("deleteCurrentTrackSettingsBtn").addEventListener("click",async()=>{
+  const target=getTargetTrackForSettingsDelete();
+  if(!target){
+    showToast("لا يوجد مقطع صوتي لحذفه");
+    return;
+  }
+  const deletedName=target.name;
+  const ok=await moveTrackToTrashById(target.id,"محذوف من الإعدادات");
+  if(!ok)return;
+  closeModalWithHistory();
+  showToast(`تم حذف «${deletedName}» ونقله إلى السلة فوراً`);
+  if(!tracks.length&&currentViewName==="player"){
+    applyView("library",true);
+  }
+});
+
+function openSettingsModal(){
+  syncSettingsDeleteButton();
+  $("trashModal").classList.remove("open");
+  $("wallpaperModal").classList.remove("open");
+  $("settingsModal").classList.add("open");
+  pushAppHistoryState({naghamModal:"settings"});
+}
+function closeModalWithHistory(){
+  const hadModal=hasOpenModal();
+  closeAllModals();
+  if(hadModal&&window.history&&window.history.state&&window.history.state.naghamModal){
+    try{window.history.back();}catch{}
+  }
+}
+
+$("openSettingsTopBtn").addEventListener("click",e=>{e.stopPropagation();openSettingsModal();});
+$("openSettingsPlayerTopBtn").addEventListener("click",e=>{e.stopPropagation();openSettingsModal();});
+$("openSettingsLibBtn").addEventListener("click",e=>{e.stopPropagation();openSettingsModal();});
+$("closeSettingsBtn").addEventListener("click",e=>{e.stopPropagation();closeModalWithHistory();});
+$("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))closeModalWithHistory();});
+
+/* طبقات الصوت والسرعة ومدة التقديم الحرة */
+function syncPitchButtons(){
+  document.querySelectorAll("[data-pitch]").forEach(btn=>{
+    btn.classList.toggle("active",parseFloat(btn.dataset.pitch)===normalizePitchPreset(prefs.pitchShift));
+  });
+}
+document.querySelectorAll("[data-pitch]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const val=parseFloat(btn.dataset.pitch);
+    prefs.pitchShift=prefs.pitchShift===val?0:val;
+    savePrefs();
+    syncPitchButtons();
+    applyAudioPitchAndRate();
+    showToast(prefs.pitchShift===0?"تمت استعادة الصوت الطبيعي":`طبقة الصوت: ${prefs.pitchShift>0?"+":""}${prefs.pitchShift}`);
+  });
+});
+$("resetVocalsBtn").addEventListener("click",()=>{
+  prefs.pitchShift=0;savePrefs();syncPitchButtons();applyAudioPitchAndRate();showToast("تمت إعادة ضبط طبقة الصوت");
+});
+
+$("speed").value=prefs.speed;
+$("speedValue").textContent=prefs.speed.toFixed(2)+"×";
+$("speed").addEventListener("input",e=>{
+  prefs.speed=parseFloat(e.target.value);
+  $("speedValue").textContent=prefs.speed.toFixed(2)+"×";
+  savePrefs();
+  applyAudioPitchAndRate();
+});
+$("resetSpeedBtn").addEventListener("click",()=>{
+  prefs.speed=1;$("speed").value=1;$("speedValue").textContent="1.00×";savePrefs();applyAudioPitchAndRate();
+});
+
+function formatStepShort(sec){
+  if(sec>=3600&&sec%3600===0)return `${sec/3600} س`;
+  if(sec>=60&&sec%60===0)return `${sec/60} د`;
+  return `${sec} ث`;
+}
+
+function formatStepDetailed(sec){
+  if(sec>=3600){
+    const h=Math.floor(sec/3600);
+    const remM=Math.floor((sec%3600)/60);
+    return remM>0?`${sec} ثانية (${h} س و ${remM} د)`:`${sec} ثانية (${h} ساعة)`;
+  }
+  if(sec>=60){
+    const m=Math.floor(sec/60);
+    const remS=sec%60;
+    return remS>0?`${sec} ثانية (${m} د و ${remS} ث)`:`${sec} ثانية (${m} دقيقة)`;
+  }
+  return `${sec} ثانية`;
+}
+
+function syncStepLabels(){
+  const sec=prefs.skipSeconds||20;
+  const shortText=formatStepShort(sec);
+  const badgeText=sec>999?shortText:String(sec);
+  $("skipStepInput").value=sec;
+  $("skipStepLabel").textContent=formatStepDetailed(sec);
+  $("backSvgNum").textContent=badgeText;
+  $("fwdSvgNum").textContent=badgeText;
+  $("backSubLabel").textContent=`- ${shortText}`;
+  $("fwdSubLabel").textContent=`+ ${shortText}`;
+}
+
+function applyCustomSkipStep(rawVal,silent=false){
+  const cleaned=normalizeArabicDigits(rawVal);
+  const val=parseInt(cleaned,10);
+  if(!Number.isFinite(val)||val<1){
+    if(!silent)showToast("أدخل عدداً صحيحاً من الثواني (1 فأكثر)");
+    return;
+  }
+  const clamped=Math.min(86400,Math.max(1,val));
+  prefs.skipSeconds=clamped;
+  savePrefs();
+  syncStepLabels();
+  if(!silent)showToast(`تم ضبط التقديم والرجوع على ${formatStepDetailed(clamped)}`);
+}
+
+$("skipStepApplyBtn").addEventListener("click",()=>{
+  applyCustomSkipStep($("skipStepInput").value,false);
+});
+$("skipStepInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){$("skipStepApplyBtn").click();}
+});
+$("resetSkipStepBtn").addEventListener("click",()=>{
+  applyCustomSkipStep(20,false);
+});
+
+/* ==================== مؤقت النوم ==================== */
+function formatRemainingClock(ms){
+  const totalSec=Math.max(0,Math.ceil(ms/1000));
+  const h=Math.floor(totalSec/3600);
+  const m=Math.floor((totalSec%3600)/60);
+  const s=totalSec%60;
+  return h>0
+    ?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`
+    :`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+function cancelSleepTimer(silent=false){
+  sleepEndAt=0;
+  if(sleepInterval){clearInterval(sleepInterval);sleepInterval=null;}
+  setSetting("sleepEndAt",0);
+  $("sleepStatus").textContent="غير مفعّل";
+  $("sleepCancelBtn").style.display="none";
+  $("sleepBannerLib").classList.remove("show");
+  $("sleepBannerPlayer").classList.remove("show");
+  if(!silent)showToast("تم إلغاء مؤقت النوم");
+}
+
+function triggerSleepFinish(){
+  sleepEndAt=0;
+  if(sleepInterval){clearInterval(sleepInterval);sleepInterval=null;}
+  setSetting("sleepEndAt",0);
+  if(!audio.paused){
+    audio.pause();
+  }
+  flushProgressNow(true);
+  $("sleepStatus").textContent="توقف التشغيل تلقائياً";
+  $("sleepCancelBtn").style.display="none";
+  $("sleepBannerLib").classList.remove("show");
+  $("sleepBannerPlayer").classList.remove("show");
+  showToast("انتهى مؤقت النوم وتوقف الصوت");
+}
+
+function checkSleepTimerNow(){
+  if(!sleepEndAt||sleepEndAt<=0)return;
+  const remMs=sleepEndAt-Date.now();
+  if(remMs<=0){
+    triggerSleepFinish();
+    return;
+  }
+  const clock=formatRemainingClock(remMs);
+  $("sleepStatus").textContent=`متبقي ${clock}`;
+  $("sleepCancelBtn").style.display="inline-flex";
+  $("sleepBannerLibText").textContent=`مؤقت النوم: متبقي ${clock}`;
+  $("sleepBannerPlayerText").textContent=`مؤقت النوم: متبقي ${clock}`;
+  $("sleepBannerLib").classList.add("show");
+  $("sleepBannerPlayer").classList.add("show");
+}
+
+function startSleepTimerMinutes(mins,silent=false){
+  if(!mins||mins<=0||!isFinite(mins)){
+    cancelSleepTimer(silent);
+    return;
+  }
+  sleepEndAt=Date.now()+Math.round(mins*60000);
+  setSetting("sleepEndAt",sleepEndAt);
+  if(sleepInterval)clearInterval(sleepInterval);
+  checkSleepTimerNow();
+  sleepInterval=setInterval(checkSleepTimerNow,1000);
+  if(!silent)showToast(`تم تفعيل مؤقت النوم لـ ${mins} دقيقة`);
+}
+
+$("sleepApplyBtn").addEventListener("click",()=>{
+  const raw=normalizeArabicDigits($("sleepMinutes").value).trim();
+  const mins=parseFloat(raw);
+  if(!raw||!isFinite(mins)||mins<=0){
+    showToast("أدخل عدد الدقائق أولاً (مثلاً: 15)");
+    $("sleepMinutes").focus();
+    return;
+  }
+  startSleepTimerMinutes(mins,false);
+});
+
+$("sleepMinutes").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){$("sleepApplyBtn").click();}
+});
+
+document.querySelectorAll("[data-sleep-preset]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const mins=parseInt(btn.dataset.sleepPreset,10);
+    $("sleepMinutes").value=mins;
+    startSleepTimerMinutes(mins,false);
+  });
+});
+
+$("sleepCancelBtn").addEventListener("click",()=>cancelSleepTimer(false));
+document.querySelectorAll("[data-cancel-sleep]").forEach(btn=>{
+  btn.addEventListener("click",()=>cancelSleepTimer(false));
+});
+
+$("muteBtn").addEventListener("click",()=>{
+  audio.muted=!audio.muted;
+  $("muteSvgIcon").innerHTML=audio.muted
+    ?'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+    :'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+});
+$("fullscreenBtn").addEventListener("click",()=>{
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
+  else document.exitFullscreen?.().catch(()=>{});
+});
+
+/* سلة المهملات */
+$("openTrashBtn").addEventListener("click",()=>{
+  $("trashModal").classList.add("open");
+  pushAppHistoryState({naghamModal:"trash"});
+});
+$("closeTrashBtn").addEventListener("click",closeModalWithHistory);
+$("trashModal").addEventListener("click",e=>{if(e.target===$("trashModal"))closeModalWithHistory();});
+$("trashList").addEventListener("click",async e=>{
+  const resBtn=e.target.closest("[data-restore]");
+  if(resBtn){
+    const item=trash.find(x=>x.id===resBtn.dataset.restore);
+    if(item){
+      await delFrom(STORE_TRASH,item.id);
+      await putTo(STORE_META,{
+        id:item.id,
+        name:item.name,
+        size:item.size||0,
+        duration:item.duration||0,
+        progress:item.progress||0,
+        addedAt:Date.now(),
+        updatedAt:Date.now()
+      });
+      await refreshData();
+      showToast("تمت استعادة الملف مع موضع توقفه");
+    }
+    return;
+  }
+  const purBtn=e.target.closest("[data-purge]");
+  if(purBtn){
+    const id=purBtn.dataset.purge;
+    await delFrom(STORE_TRASH,id);
+    await delFrom(STORE_FILES,id);
+    await refreshData();
+    showToast("تم الحذف نهائياً");
+  }
+});
+$("emptyTrashBtn").addEventListener("click",async()=>{
+  for(const item of trash){
+    await delFrom(STORE_FILES,item.id);
+  }
+  await clearStore(STORE_TRASH);
+  await refreshData();
+  showToast("تم إفراغ السلة نهائياً");
+});
+
+/* محول الصوت إلى فيديو */
+let convBlob=null,convName="",convVideoUrl=null;
+$("openConverterBtn").addEventListener("click",()=>applyView("converter"));
+$("backFromConverterBtn").addEventListener("click",()=>{
+  if(window.history&&window.history.state&&window.history.state.naghamView){
+    window.history.back();
+  }else{
+    applyView("library",true);
+  }
+});
+$("pickFromLibraryBtn").addEventListener("click",()=>{
+  const sel=$("libraryAudioSelect");
+  sel.innerHTML=`<option value="">— اختر ملفًا صوتيًا (${tracks.length}) —</option>`+tracks.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+  $("libraryAudioPicker").classList.toggle("show");
+});
+function setConverterSource(blob,name){
+  convBlob=blob;convName=name;
+  $("sourceAudioName").textContent=name;
+  $("audioSourceMeta").style.display="flex";
+  $("convertActions").style.display="flex";
+  $("downloadVideoBtn").style.display="none";
+  $("videoPreviewWrap").classList.remove("show");
+  $("convertResult").classList.remove("show");
+}
+$("audioToVideoInput").addEventListener("change",e=>{
+  const f=e.target.files[0];if(f)setConverterSource(f,f.name.replace(/\.[^/.]+$/,""));
+});
+$("libraryAudioSelect").addEventListener("change",async e=>{
+  const id=e.target.value;
+  if(!id)return;
+  const t=tracks.find(x=>x.id===id);
+  const fileRec=await getOneFrom(STORE_FILES,id);
+  if(t&&fileRec&&fileRec.blob)setConverterSource(fileRec.blob,t.name);
+});
+$("startAudioToVideoBtn").addEventListener("click",async()=>{
+  if(!convBlob)return;
+  if(typeof MediaRecorder==="undefined"||!HTMLCanvasElement.prototype.captureStream){
+    showToast("هذا المتصفح لا يدعم تحويل الصوت إلى فيديو مباشرة");
+    return;
+  }
+  if(convBlob.size>45*1024*1024){
+    showToast("تنبيه: الملف كبير جداً وقد يستغرق تحويله وقتاً طويلاً على المتصفح");
+  }else{
+    showToast("جاري تجهيز الفيديو...");
+  }
+  $("convertProgressTrack").classList.add("show");
+  $("convertProgressFill").style.width="45%";
+  let tempUrl=null,ac=null;
+  try{
+    const canvas=document.createElement("canvas");
+    canvas.width=1280;canvas.height=720;
+    const ctx=canvas.getContext("2d");
+    const grad=ctx.createLinearGradient(0,0,1280,720);
+    grad.addColorStop(0,"#000000");grad.addColorStop(0.5,"#111827");grad.addColorStop(1,"#291d0e");
+    ctx.fillStyle=grad;ctx.fillRect(0,0,1280,720);
+    ctx.fillStyle="#f3d79e";ctx.font="bold 44px Tahoma";ctx.textAlign="center";
+    ctx.fillText(convName,640,360);
+
+    tempUrl=URL.createObjectURL(convBlob);
+    const tempAudio=new Audio(tempUrl);
+    await new Promise((res,rej)=>{
+      tempAudio.onloadedmetadata=res;
+      tempAudio.onerror=()=>rej(new Error("audio_load_failed"));
+    });
+    $("sourceAudioDuration").textContent=fmt(tempAudio.duration);
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    ac=new AudioCtx();
+    const src=ac.createMediaElementSource(tempAudio);
+    const dest=ac.createMediaStreamDestination();
+    src.connect(dest);
+    const vStream=canvas.captureStream(15);
+    const combined=new MediaStream([...vStream.getVideoTracks(),...dest.stream.getAudioTracks()]);
+    const rec=new MediaRecorder(combined);
+    const chunks=[];
+    rec.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data);};
+    rec.onstop=()=>{
+      if(tempUrl)URL.revokeObjectURL(tempUrl);
+      const vBlob=new Blob(chunks,{type:"video/webm"});
+      if(convVideoUrl)URL.revokeObjectURL(convVideoUrl);
+      convVideoUrl=URL.createObjectURL(vBlob);
+      $("generatedVideoPreview").src=convVideoUrl;
+      $("videoPreviewWrap").classList.add("show");
+      $("generatedVideoName").textContent=convName+".webm";
+      $("generatedVideoSize").textContent=(vBlob.size/(1024*1024)).toFixed(2)+" MB";
+      $("convertResult").classList.add("show");
+      $("downloadVideoBtn").style.display="inline-flex";
+      $("convertProgressFill").style.width="100%";
+      showToast("اكتمل تحويل الفيديو!");
+    };
+    rec.start();
+    await tempAudio.play();
+    tempAudio.onended=()=>{if(rec.state!=="inactive")rec.stop();if(ac)ac.close().catch(()=>{});};
+  }catch{
+    if(tempUrl)try{URL.revokeObjectURL(tempUrl);}catch{}
+    if(ac)try{ac.close().catch(()=>{});}catch{}
+    $("convertProgressTrack").classList.remove("show");
+    showToast("تعذّر التحويل على هذا المتصفح");
+  }
+});
+$("downloadVideoBtn").addEventListener("click",()=>{
+  if(!convVideoUrl)return;
+  const a=document.createElement("a");a.href=convVideoUrl;a.download=(convName||"nagham_best")+".webm";a.click();
+});
+$("clearConverterBtn").addEventListener("click",()=>{
+  convBlob=null;$("audioSourceMeta").style.display="none";$("convertActions").style.display="none";$("videoPreviewWrap").classList.remove("show");$("convertResult").classList.remove("show");$("convertProgressTrack").classList.remove("show");
+});
+
+/* اختصارات لوحة المفاتيح */
+document.addEventListener("keydown",e=>{
+  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))return;
+  if(e.code==="Space"){e.preventDefault();$("playBtn").click();}
+  else if(e.code==="ArrowRight"){$("forwardBtn").click();}
+  else if(e.code==="ArrowLeft"){$("backBtn").click();}
+});
+
+/* التشغيل الأولي */
+(async()=>{
+  renderWaveFrame(0);
+  setupMediaSessionHandlers();
+  await initDB();
+
+  const savedPrefs=await getSetting("prefs");
+  if(savedPrefs&&typeof savedPrefs==="object"){
+    if(typeof savedPrefs.skipSeconds==="number"&&savedPrefs.skipSeconds>=1&&savedPrefs.skipSeconds<=86400)prefs.skipSeconds=Math.round(savedPrefs.skipSeconds);
+    if(typeof savedPrefs.pitchShift==="number")prefs.pitchShift=normalizePitchPreset(savedPrefs.pitchShift);
+    if(typeof savedPrefs.speed==="number")prefs.speed=savedPrefs.speed;
+  }
+  syncStepLabels();
+  syncPitchButtons();
+  $("speed").value=prefs.speed;
+  $("speedValue").textContent=prefs.speed.toFixed(2)+"×";
+
+  const savedWallpaper=await getSetting("stageWallpaperBlob");
+  if(savedWallpaper instanceof Blob){
+    applyStageWallpaperBlob(savedWallpaper);
+  }
+
+  const savedSearch=await getSetting("searchQuery");
+  if(typeof savedSearch==="string"&&savedSearch){
+    searchQuery=savedSearch;
+    $("searchInput").value=searchQuery;
+    $("clearSearchBtn").classList.add("show");
+  }
+
+  const savedLastId=await getSetting("lastListenedId");
+  if(typeof savedLastId==="string"&&savedLastId){
+    lastListenedId=savedLastId;
+  }
+
+  const savedSleepEnd=await getSetting("sleepEndAt");
+  if(typeof savedSleepEnd==="number"&&savedSleepEnd>Date.now()){
+    sleepEndAt=savedSleepEnd;
+    checkSleepTimerNow();
+    sleepInterval=setInterval(checkSleepTimerNow,1000);
+  }else if(savedSleepEnd){
+    setSetting("sleepEndAt",0);
+  }
+
+  await autoPurgeDuplicatesToTrash(false);
+  await refreshData();
+  updateLastResumeBanner();
+})();
+})();
+</script>
+</body>
+</html>
