@@ -1142,6 +1142,10 @@ input[type=range].settings-range::-webkit-slider-thumb {
         <span>استيراد</span>
         <input id="fileInput" type="file" accept="audio/*" multiple>
       </label>
+      <button type="button" class="btn-soft" id="scanDeviceAudioBtn">
+        <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>موسيقى الهاتف</span>
+      </button>
     </div>
   </div>
 
@@ -2241,6 +2245,48 @@ async function refreshData(){
   syncSettingsDeleteButton();
 }
 
+async function syncDeviceAudioLibrary(showResult=false){
+  if(!window.NaghamMedia||typeof NaghamMedia.getAudioFiles!== "function"){
+    if(showResult)showToast("هذه الميزة متاحة في تطبيق Android فقط");
+    return 0;
+  }
+  let deviceFiles=[];
+  try{
+    deviceFiles=JSON.parse(NaghamMedia.getAudioFiles())||[];
+  }catch{
+    deviceFiles=[];
+  }
+  if(!deviceFiles.length){
+    if(showResult)showToast("لا توجد ملفات صوتية أو لم يتم منح إذن الوصول");
+    return 0;
+  }
+
+  const existing=await getAllFrom(STORE_META);
+  let added=0;
+  for(const file of deviceFiles){
+    const id="device_"+file.id;
+    const name=String(file.name||"مقطع صوتي").replace(/\.[^/.]+$/,"");
+    const already=existing.find(t=>t.deviceId===file.id||t.uri===file.uri);
+    const meta={
+      id,
+      deviceId:file.id,
+      uri:file.uri,
+      name,
+      size:Number(file.size)||0,
+      duration:Number(file.duration)||0,
+      progress:already&&Number.isFinite(already.progress)?already.progress:0,
+      addedAt:already?.addedAt||Date.now(),
+      updatedAt:Date.now()
+    };
+    await putTo(STORE_META,meta);
+    if(!already)added++;
+  }
+  await refreshData();
+  if(showResult)showToast(added?`تمت إضافة ${added} مقطع من هاتفك`:"تم تحديث مكتبة موسيقى الهاتف");
+  return added;
+}
+window.syncDeviceAudioLibrary=syncDeviceAudioLibrary;
+
 function renderPlaylist(){
   const q=searchQuery.trim().toLowerCase();
   const filtered=q?tracks.filter(t=>t.name.toLowerCase().includes(q)):tracks;
@@ -2427,6 +2473,9 @@ $("fileInput").addEventListener("change",e=>handleAudioFilesImport(e.target));
 if($("playerFileInput")){
   $("playerFileInput").addEventListener("change",e=>handleAudioFilesImport(e.target));
 }
+if($("scanDeviceAudioBtn")){
+  $("scanDeviceAudioBtn").addEventListener("click",()=>syncDeviceAudioLibrary(true));
+}
 
 $("cleanDuplicatesBtn").addEventListener("click",async()=>{
   const removed=await autoPurgeDuplicatesToTrash(true);
@@ -2503,10 +2552,14 @@ async function playTrackById(id,autoPlay=true){
     if(Number.isFinite(latestMeta.duration)&&latestMeta.duration>0)t.duration=latestMeta.duration;
   }
 
-  const fileRecord=await getOneFrom(STORE_FILES,t.id);
-  if(!fileRecord||!fileRecord.blob){
-    showToast("تعذر العثور على بيانات هذا الملف في التخزين");
-    return;
+  let sourceUrl=t.uri||null;
+  if(!sourceUrl){
+    const fileRecord=await getOneFrom(STORE_FILES,t.id);
+    if(!fileRecord||!fileRecord.blob){
+      showToast("تعذر العثور على بيانات هذا الملف في التخزين");
+      return;
+    }
+    sourceUrl=URL.createObjectURL(fileRecord.blob);
   }
 
   const token=++loadToken;
@@ -2521,11 +2574,11 @@ async function playTrackById(id,autoPlay=true){
   const idx=tracks.findIndex(x=>x.id===t.id);
   updateMediaSessionMetadata(t,idx>=0?idx:0);
 
-  if(currentUrl){
+  if(currentUrl&&currentUrl.startsWith("blob:")){
     try{URL.revokeObjectURL(currentUrl);}catch{}
     currentUrl=null;
   }
-  currentUrl=URL.createObjectURL(fileRecord.blob);
+  currentUrl=sourceUrl;
 
   const savedPosition=Number.isFinite(t.progress)&&t.progress>0?t.progress:0;
   let seekDone=false;
@@ -3486,6 +3539,7 @@ document.addEventListener("keydown",e=>{
 
   await autoPurgeDuplicatesToTrash(false);
   await refreshData();
+  await syncDeviceAudioLibrary(false);
   updateLastResumeBanner();
 })();
 })();

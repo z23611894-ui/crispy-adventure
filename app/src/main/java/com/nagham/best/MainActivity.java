@@ -4,11 +4,15 @@ import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.ContentUris;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.MediaStore;
+import android.database.Cursor;
 import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -22,6 +26,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import android.content.pm.PackageManager;
 import androidx.webkit.WebViewAssetLoader;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -55,6 +61,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setDefaultTextEncodingName("UTF-8");
+        webView.addJavascriptInterface(new DeviceMediaBridge(), "NaghamMedia");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -151,6 +158,63 @@ public class MainActivity extends Activity {
             if (ContextCompat.checkSelfPermission(this, "android.permission.READ_EXTERNAL_STORAGE") != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this,
                         new String[]{"android.permission.READ_EXTERNAL_STORAGE"}, MEDIA_PERMISSION_REQUEST);
+            }
+        }
+
+        @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+            if (requestCode == MEDIA_PERMISSION_REQUEST && webView != null) {
+                webView.post(() -> webView.evaluateJavascript(
+                        "if(window.syncDeviceAudioLibrary)window.syncDeviceAudioLibrary();", null));
+            }
+        }
+
+        private final class DeviceMediaBridge {
+            @JavascriptInterface
+            public String getAudioFiles() {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    if (ContextCompat.checkSelfPermission(MainActivity.this,
+                            "android.permission.READ_MEDIA_AUDIO") != PackageManager.PERMISSION_GRANTED) {
+                        return "[]";
+                    }
+                } else if (ContextCompat.checkSelfPermission(MainActivity.this,
+                        "android.permission.READ_EXTERNAL_STORAGE") != PackageManager.PERMISSION_GRANTED) {
+                    return "[]";
+                }
+
+                JSONArray result = new JSONArray();
+                String[] projection = {
+                        MediaStore.Audio.Media._ID,
+                        MediaStore.Audio.Media.TITLE,
+                        MediaStore.Audio.Media.SIZE,
+                        MediaStore.Audio.Media.DURATION
+                };
+                try (Cursor cursor = getContentResolver().query(
+                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                        projection,
+                        null,
+                        null,
+                        MediaStore.Audio.Media.DATE_ADDED + " DESC")) {
+                    if (cursor == null) return "[]";
+                    int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
+                    int titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
+                    int sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE);
+                    int durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION);
+                    while (cursor.moveToNext()) {
+                        long id = cursor.getLong(idColumn);
+                        Uri uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+                        JSONObject item = new JSONObject();
+                        item.put("id", String.valueOf(id));
+                        item.put("name", cursor.getString(titleColumn));
+                        item.put("uri", uri.toString());
+                        item.put("size", cursor.getLong(sizeColumn));
+                        item.put("duration", Math.round(cursor.getLong(durationColumn) / 1000.0));
+                        result.put(item);
+                    }
+                } catch (Exception e) {
+                    return "[]";
+                }
+                return result.toString();
             }
         }
     }
