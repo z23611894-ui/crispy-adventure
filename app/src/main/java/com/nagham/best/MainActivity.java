@@ -46,7 +46,6 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        requestMediaPermissions();
         getWindow().setStatusBarColor(android.graphics.Color.rgb(8, 11, 17));
         getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
         webView = new WebView(this);
@@ -84,6 +83,12 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 return false;
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Also sync when permission was already granted before this launch.
+                view.evaluateJavascript(
+                        "if(window.syncDeviceAudioLibrary)window.syncDeviceAudioLibrary();", null);
             }
         });
 
@@ -124,6 +129,8 @@ public class MainActivity extends Activity {
 
         if (state == null) webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
         else webView.restoreState(state);
+        // Request permissions only after WebView exists, so the grant callback can sync the library.
+        requestMediaPermissions();
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
@@ -156,24 +163,57 @@ public class MainActivity extends Activity {
     }
 
     private void requestMediaPermissions() {
+        java.util.ArrayList<String> needed = new java.util.ArrayList<>();
+
         if (Build.VERSION.SDK_INT >= 33) {
-            String[] permissions = {"android.permission.READ_MEDIA_AUDIO"};
-            if (ContextCompat.checkSelfPermission(this, permissions[0]) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, permissions, MEDIA_PERMISSION_REQUEST);
+            String audioPermission = "android.permission.READ_MEDIA_AUDIO";
+            if (ContextCompat.checkSelfPermission(this, audioPermission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                needed.add(audioPermission);
             }
-        } else if (Build.VERSION.SDK_INT <= 32) {
-            if (ContextCompat.checkSelfPermission(this, "android.permission.READ_EXTERNAL_STORAGE") != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this,
-                        new String[]{"android.permission.READ_EXTERNAL_STORAGE"}, MEDIA_PERMISSION_REQUEST);
+            String notificationPermission = "android.permission.POST_NOTIFICATIONS";
+            if (ContextCompat.checkSelfPermission(this, notificationPermission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                needed.add(notificationPermission);
             }
+        } else {
+            String audioPermission = "android.permission.READ_EXTERNAL_STORAGE";
+            if (ContextCompat.checkSelfPermission(this, audioPermission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                needed.add(audioPermission);
+            }
+        }
+
+        if (!needed.isEmpty()) {
+            ActivityCompat.requestPermissions(
+                    this, needed.toArray(new String[0]), MEDIA_PERMISSION_REQUEST);
+        } else {
+            syncDeviceAudioLibraryInWebView();
+        }
+    }
+
+    private void syncDeviceAudioLibraryInWebView() {
+        if (webView != null) {
+            webView.post(() -> webView.evaluateJavascript(
+                    "if(window.syncDeviceAudioLibrary)window.syncDeviceAudioLibrary();", null));
         }
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == MEDIA_PERMISSION_REQUEST && webView != null) {
-            webView.post(() -> webView.evaluateJavascript(
-                    "if(window.syncDeviceAudioLibrary)window.syncDeviceAudioLibrary();", null));
+        if (requestCode == MEDIA_PERMISSION_REQUEST) {
+            boolean audioGranted;
+            if (Build.VERSION.SDK_INT >= 33) {
+                audioGranted = ContextCompat.checkSelfPermission(this,
+                        "android.permission.READ_MEDIA_AUDIO") == PackageManager.PERMISSION_GRANTED;
+            } else {
+                audioGranted = ContextCompat.checkSelfPermission(this,
+                        "android.permission.READ_EXTERNAL_STORAGE") == PackageManager.PERMISSION_GRANTED;
+            }
+            if (audioGranted) syncDeviceAudioLibraryInWebView();
+            else Toast.makeText(this,
+                    "يلزم السماح بالوصول إلى ملفات الصوت لعرض مكتبة الهاتف",
+                    Toast.LENGTH_LONG).show();
         }
     }
 
@@ -195,14 +235,15 @@ public class MainActivity extends Activity {
                     MediaStore.Audio.Media._ID,
                     MediaStore.Audio.Media.TITLE,
                     MediaStore.Audio.Media.SIZE,
-                    MediaStore.Audio.Media.DURATION
+                    MediaStore.Audio.Media.DURATION,
+                    MediaStore.Audio.Media.DATE_MODIFIED
             };
             try (Cursor cursor = getContentResolver().query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                     projection,
                     null,
                     null,
-                    MediaStore.Audio.Media.DATE_ADDED + " DESC")) {
+                    MediaStore.Audio.Media.DATE_MODIFIED + " DESC")) {
                 if (cursor == null) return "[]";
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
                 int titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
