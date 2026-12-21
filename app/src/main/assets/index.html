@@ -1804,7 +1804,8 @@ class NativeAndroidAudioAdapter {
     else fallbackAudio.playbackRate=this.nativePlaybackRate;
   }
   load(){
-    if(this.nativeActive&&this.nativeSrc)NaghamMediaPlayer.open(this.nativeSrc,0);
+    // content:// was already opened by the src setter; do not reset MediaPlayer again.
+    if(!this.nativeActive)fallbackAudio.load();
   }
   async play(){
     if(this.nativeActive){
@@ -1865,6 +1866,22 @@ window.__nativeAudioPlay=()=>audio._emit("play");
 window.__nativeAudioPause=()=>audio._emit("pause");
 window.__nativeAudioSeeked=()=>audio._emit("seeked");
 window.__nativeAudioError=(what,extra)=>showToast("تعذر تشغيل الملف الصوتي");
+window.__nativeHeadsetCommand=(command,position)=>{
+  try{
+    if(command==="play"){
+      if(!currentId&&tracks.length){
+        const target=(lastListenedId&&tracks.some(x=>x.id===lastListenedId))?lastListenedId:tracks[0].id;
+        playTrackById(target,true);
+      }else audio.play().catch(()=>{});
+    }else if(command==="pause") audio.pause();
+    else if(command==="next") $("nextBtn").click();
+    else if(command==="previous") $("prevBtn").click();
+    else if(command==="seek"&&Number.isFinite(Number(position))){
+      audio.currentTime=Math.max(0,Number(position)/1000);
+      updatePlayerUI(); flushProgressNow(true); syncMediaSessionPosition();
+    }
+  }catch(e){}
+};
 function _emitNativeAudioTimeUpdate(){
   if(audio.nativeActive)audio._emit("timeupdate");
 }
@@ -2002,12 +2019,16 @@ function updateMediaSessionMetadata(track,index){
   if(!("mediaSession" in navigator)||!track)return;
   try{
     const artUrl=getLocalArtworkDataUrl();
+    const artist=`نغم الأفضل • المقطع ${index+1} من ${tracks.length}`;
     navigator.mediaSession.metadata=new MediaMetadata({
       title:track.name,
-      artist:`نغم الأفضل • المقطع ${index+1} من ${tracks.length}`,
+      artist,
       album:"مكتبتي الصوتية (HD)",
       artwork:artUrl?[{src:artUrl,sizes:"256x256",type:"image/png"}]:[]
     });
+    if(window.NaghamMediaPlayer&&window.NaghamMediaPlayer.updateMetadata){
+      window.NaghamMediaPlayer.updateMetadata(track.name,artist);
+    }
   }catch{}
 }
 
