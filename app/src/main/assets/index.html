@@ -2488,8 +2488,7 @@ async function autoPurgeDuplicatesToTrash(silent=false){
 
 
     const SORT_STORAGE_KEY="nagham_sort_mode_v1";
-    function getSortMode(){
-      try{return localStorage.getItem(SORT_STORAGE_KEY)||"newest";}catch(e){return "newest";}
+    function getSortMode(){ return "newest"; }catch(e){return "newest";}
     }
     function applySortMode(list,mode){
       const m=mode||getSortMode();
@@ -2868,6 +2867,7 @@ function applyAudioPitchAndRate(){
 }
 
 async function playTrackById(id,autoPlay=true){
+      window.__naghamAutoPlayIntent = true;
   const t=tracks.find(x=>x.id===id);
   if(!t)return;
 
@@ -3871,6 +3871,65 @@ document.addEventListener("keydown",e=>{
   updateLastResumeBanner();
 })();
 })();
+
+    /* NAGHAM_DIRECT_PLAY_FIX_V1 */
+    (function(){
+      const el = (typeof audio !== "undefined" ? audio : document.querySelector("audio"));
+      if(!el) return;
+      function forcePlayIfWanted(){
+        if(!window.__naghamAutoPlayIntent) return;
+        try{
+          el.muted = false;
+          const pr = el.play();
+          if(pr && typeof pr.then === "function"){
+            pr.then(()=>{ window.__naghamAutoPlayIntent = false; }).catch(()=>{});
+          }
+        }catch(e){}
+      }
+      ["loadedmetadata","canplay","loadeddata"].forEach(ev=>el.addEventListener(ev, forcePlayIfWanted));
+      const origLoad = el.load.bind(el);
+      el.load = function(){
+        const keepPlay = !el.paused || !!window.__naghamAutoPlayIntent;
+        const r = origLoad();
+        if(keepPlay){
+          window.__naghamAutoPlayIntent = true;
+          setTimeout(forcePlayIfWanted, 120);
+        }
+        return r;
+      };
+    })();
+    
+
+    /* NAGHAM_FORCE_NEWEST_V1 */
+    function naghamSortNewestFirst(arr){
+      if(!Array.isArray(arr)) return arr;
+      return arr.sort((a,b)=> (Number(b.addedAt||b.createdAt||b.id||0) - Number(a.addedAt||a.createdAt||a.id||0)));
+    }
+    
 </script>
+
+    /* NAGHAM_EMERGENCY_PLAY_BTN_V1 */
+    <button id="naghamEmergencyPlayBtn" type="button" onclick="window.__naghamEmergencyPlayNow && window.__naghamEmergencyPlayNow()" style="position:fixed;bottom:14px;left:14px;z-index:99999;background:#d4af37;color:#111;border:none;border-radius:999px;padding:10px 14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.45)">تشغيل فوري</button>
+    <script>
+    window.__naghamEmergencyPlayNow = function(){
+      try{
+        const audios = Array.from(document.querySelectorAll("audio"));
+        const el = (typeof audio !== "undefined" && audio) || audios.find(a => a.src || a.currentSrc) || audios[0];
+        if(!el) return;
+        window.__naghamAutoPlayIntent = true;
+        el.muted = false;
+        const playPromise = el.play();
+        if(playPromise && typeof playPromise.catch === "function"){
+          playPromise.catch(()=>{
+            if(el.src || el.currentSrc){
+              el.load();
+              setTimeout(()=>el.play().catch(()=>{}), 150);
+            }
+          });
+        }
+      }catch(e){}
+    };
+    </script>
+    
 </body>
 </html>
