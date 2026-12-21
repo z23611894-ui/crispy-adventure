@@ -12,6 +12,10 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.database.Cursor;
 import android.media.MediaPlayer;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.media.MediaMetadata;
@@ -47,6 +51,10 @@ public class MainActivity extends Activity {
     private boolean nativePlayerMuted;
     private boolean nativePendingPlay;
     private MediaSession mediaSession;
+    private static final String NOTIFICATION_CHANNEL_ID = "nagham_playback_channel";
+    private static final int NOTIFICATION_ID = 1042;
+    private String currentNotifTitle = "نغمة بست";
+    private String currentNotifArtist = "مشغل الصوت";
     private long nativeLoadGeneration = 0;
 
     @Override public void onCreate(Bundle state) {
@@ -256,6 +264,92 @@ public class MainActivity extends Activity {
         });
     }
 
+    
+    private void ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            NotificationChannel channel = new NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                "تشغيل الصوتيات",
+                NotificationManager.IMPORTANCE_LOW
+            );
+            channel.setDescription("التحكم في التشغيل وعرض المقطع الحالي");
+            channel.setShowBadge(false);
+            nm.createNotificationChannel(channel);
+        }
+    }
+
+    private PendingIntent mediaActionIntent(String action, int reqCode) {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setAction(action);
+        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getActivity(this, reqCode, intent, flags);
+    }
+
+    private void showPlaybackNotification(int state) {
+        try {
+            ensureNotificationChannel();
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null || mediaSession == null) return;
+            boolean isPlaying = (state == PlaybackState.STATE_PLAYING);
+            Notification.Builder builder = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                ? new Notification.Builder(this, NOTIFICATION_CHANNEL_ID)
+                : new Notification.Builder(this);
+
+            builder.setSmallIcon(android.R.drawable.ic_media_play)
+                   .setContentTitle(currentNotifTitle)
+                   .setContentText(currentNotifArtist)
+                   .setContentIntent(mediaActionIntent("ACTION_OPEN_PLAYER", 101))
+                   .setOngoing(isPlaying)
+                   .setOnlyAlertOnce(true)
+                   .setVisibility(Notification.VISIBILITY_PUBLIC);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                Notification.MediaStyle style = new Notification.MediaStyle()
+                    .setMediaSession(mediaSession.getSessionToken())
+                    .setShowActionsInCompactView(0, 1, 2);
+                builder.setStyle(style);
+            }
+
+            Notification.Action prevAct = new Notification.Action.Builder(
+                android.R.drawable.ic_media_previous, "السابق",
+                mediaActionIntent("ACTION_MEDIA_PREV", 102)
+            ).build();
+
+            Notification.Action playPauseAct = new Notification.Action.Builder(
+                isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                isPlaying ? "إيقاف" : "تشغيل",
+                mediaActionIntent(isPlaying ? "ACTION_MEDIA_PAUSE" : "ACTION_MEDIA_PLAY", 103)
+            ).build();
+
+            Notification.Action nextAct = new Notification.Action.Builder(
+                android.R.drawable.ic_media_next, "التالي",
+                mediaActionIntent("ACTION_MEDIA_NEXT", 104)
+            ).build();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                builder.setActions(prevAct, playPauseAct, nextAct);
+            }
+            nm.notify(NOTIFICATION_ID, builder.build());
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent == null || intent.getAction() == null) return;
+        String act = intent.getAction();
+        if ("ACTION_MEDIA_PLAY".equals(act)) dispatchMediaCommand("play");
+        else if ("ACTION_MEDIA_PAUSE".equals(act)) dispatchMediaCommand("pause");
+        else if ("ACTION_MEDIA_NEXT".equals(act)) dispatchMediaCommand("next");
+        else if ("ACTION_MEDIA_PREV".equals(act)) dispatchMediaCommand("previous");
+    }
+
     private void publishNativePlaybackState(int state) {
         if (mediaSession == null) return;
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
@@ -265,6 +359,7 @@ public class MainActivity extends Activity {
         long position = state == PlaybackState.STATE_PLAYING ? safeNativePosition() : 0;
         mediaSession.setPlaybackState(new PlaybackState.Builder()
                 .setActions(actions).setState(state, position, 1.0f).build());
+        showPlaybackNotification(state);
     }
 
     private long safeNativePosition() {
@@ -389,7 +484,9 @@ public class MainActivity extends Activity {
         public void updateMetadata(String title, String artist) {
             if (mediaSession == null) return;
             try {
-                mediaSession.setMetadata(new MediaMetadata.Builder()
+                currentNotifTitle = (title == null || title.trim().isEmpty()) ? "نغمة بست" : title;
+            currentNotifArtist = (artist == null || artist.trim().isEmpty()) ? "مشغل الصوت" : artist;
+            mediaSession.setMetadata(new MediaMetadata.Builder()
                         .putString(MediaMetadata.METADATA_KEY_TITLE, title == null ? "نغم الأفضل" : title)
                         .putString(MediaMetadata.METADATA_KEY_ARTIST, artist == null ? "نغم الأفضل" : artist)
                         .putString(MediaMetadata.METADATA_KEY_ALBUM, "مكتبتي الصوتية (HD)")

@@ -1177,7 +1177,11 @@ input[type=range].settings-range::-webkit-slider-thumb {
   pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-</style>
+
+    .sort-bar{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+    .sort-select{background:#151515;color:#f5d77f;border:1px solid rgba(212,175,55,.45);border-radius:10px;padding:6px 10px;font-size:13px}
+    
+  </style>
 </head>
 <body>
 <div class="app">
@@ -2482,10 +2486,39 @@ async function autoPurgeDuplicatesToTrash(silent=false){
   return duplicates.length;
 }
 
-async function refreshData(){
+
+    const SORT_STORAGE_KEY="nagham_sort_mode_v1";
+    function getSortMode(){
+      try{return localStorage.getItem(SORT_STORAGE_KEY)||"newest";}catch(e){return "newest";}
+    }
+    function applySortMode(list,mode){
+      const m=mode||getSortMode();
+      const arr=[...(list||[])];
+      if(m==="oldest") return arr.sort((a,b)=>(a.addedAt||0)-(b.addedAt||0));
+      if(m==="name") return arr.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
+      return arr.sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));
+    }
+    function ensureSortControl(){
+      if(document.getElementById("sortSelect")) return;
+      const anchorEl=document.getElementById("libraryAudioPicker")||document.querySelector(".top-add-pick-box");
+      if(!anchorEl||!anchorEl.parentNode) return;
+      const wrap=document.createElement("div");
+      wrap.className="sort-bar";
+      wrap.innerHTML='<label for="sortSelect" style="color:#d4af37;font-size:13px">الترتيب:</label><select id="sortSelect" class="sort-select"><option value="newest">الأحدث أولاً (التاريخ)</option><option value="oldest">الأقدم أولاً</option><option value="name">الاسم (أ - ي)</option></select>';
+      anchorEl.parentNode.insertBefore(wrap,anchorEl);
+      const sel=document.getElementById("sortSelect");
+      sel.value=getSortMode();
+      sel.addEventListener("change",()=>{
+        try{localStorage.setItem(SORT_STORAGE_KEY,sel.value);}catch(e){}
+        refreshData();
+      });
+    }
+    
+    async function refreshData(){
   tracks=await getAllFrom(STORE_META);
   trash=await getAllFrom(STORE_TRASH);
-  tracks.sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));
+  ensureSortControl();
+      tracks=applySortMode(tracks,getSortMode());
   trash.sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));
   renderPlaylist();
   renderTrash();
